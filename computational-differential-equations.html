@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HTML documentation for the FluidGravity Accelerations Computational Differential Equations repository." />
+  <title>Computational Differential Equations | FluidGravity Accelerations</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="doc-page">
+  <header class="site-header">
+    <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home">
+      <img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" />
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#focus">Focus</a>
+      <a href="index.html#about">About</a>
+      <a class="nav-button" href="https://github.com/fluidgravityaccelerations/computational-differential-equations" target="_blank" rel="noreferrer">Repository</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="doc-hero section-shell">
+      <div>
+        <p class="eyebrow">Repository documentation</p>
+        <h1>Numerical Methods for Computational Differential Equations</h1>
+        <p class="hero-text">
+          Version 0.1. A compact reference for the ordinary differential equation, partial differential equation,
+          finite-difference, finite-element, and wave-propagation examples implemented in the repository.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-button" href="https://github.com/fluidgravityaccelerations/computational-differential-equations" target="_blank" rel="noreferrer">Open repository</a>
+          <a class="secondary-button" href="index.html#projects">Back to project gallery</a>
+        </div>
+      </div>
+      <div class="doc-badge" aria-hidden="true">
+        <span>PDE</span>
+        <strong>Finite differences<br />FEM<br />Fast marching<br />FDTD</strong>
+      </div>
+    </section>
+
+    <section class="doc-layout section-shell">
+      <aside class="toc-card" aria-label="Contents">
+        <p class="eyebrow">Contents</p>
+        <ol>
+          <li><a href="#purpose">Purpose and notation</a></li>
+          <li><a href="#odes">Ordinary differential equations</a></li>
+          <li><a href="#advection">Linear advection equation</a></li>
+          <li><a href="#burgers">Inviscid Burgers equation</a></li>
+          <li><a href="#heat">Heat equation</a></li>
+          <li><a href="#wave">Wave equation</a></li>
+          <li><a href="#laplace">Laplace equation</a></li>
+          <li><a href="#poisson">Poisson equation</a></li>
+          <li><a href="#fem">Finite element method</a></li>
+          <li><a href="#eikonal">Eikonal equation</a></li>
+          <li><a href="#fdtd">Minimal one-dimensional FDTD</a></li>
+          <li><a href="#validation">Validation philosophy</a></li>
+        </ol>
+      </aside>
+
+      <article class="doc-content">
+        <section id="purpose">
+          <h2>1. Purpose and notation</h2>
+          <p>
+            This document summarizes the numerical methods implemented in the repository. The emphasis is
+            educational: each method is written as a clear reference implementation and paired with a visual
+            example. Grid values are denoted by \(u_i^n \approx u(x_i,t_n)\) in one space dimension and by
+            \(u_{i,j}\) in two dimensions. Unless otherwise stated, elliptic equations use Dirichlet boundary
+            conditions and the sign convention
+          </p>
+          <div class="formula">\[ -u'' = f, \qquad -\Delta u = f. \]</div>
+        </section>
+
+        <section id="odes">
+          <h2>2. Ordinary differential equations</h2>
+          <p>For an initial-value problem</p>
+          <div class="formula">\[ y'(t) = f(t,y), \qquad y(t_0)=y_0, \]</div>
+          <p>the repository includes explicit one-step methods. With \(h=t_{n+1}-t_n\), the methods are as follows.</p>
+
+          <h3>2.1 Explicit Euler</h3>
+          <div class="formula">\[ y_{n+1}=y_n+h f(t_n,y_n). \]</div>
+          <p>This first-order method is simple but accumulates noticeable phase and amplitude error on long integrations.</p>
+
+          <h3>2.2 Heun and midpoint Runge-Kutta methods</h3>
+          <p>Heun's method uses a predictor-corrector average:</p>
+          <div class="formula">
+            \[
+            k_1=f(t_n,y_n), \qquad k_2=f(t_n+h,y_n+h k_1), \qquad
+            y_{n+1}=y_n+\frac{h}{2}(k_1+k_2).
+            \]
+          </div>
+          <p>The midpoint method uses</p>
+          <div class="formula">
+            \[
+            k_1=f(t_n,y_n), \qquad k_2=f\left(t_n+\frac{h}{2},y_n+\frac{h}{2}k_1\right), \qquad
+            y_{n+1}=y_n+h k_2.
+            \]
+          </div>
+          <p>Both are second-order accurate.</p>
+
+          <h3>2.3 Classical fourth-order Runge-Kutta</h3>
+          <div class="formula">
+            \[
+            \begin{aligned}
+            k_1 &= f(t_n,y_n), \\
+            k_2 &= f\left(t_n+\frac{h}{2}, y_n+\frac{h}{2}k_1\right), \\
+            k_3 &= f\left(t_n+\frac{h}{2}, y_n+\frac{h}{2}k_2\right), \\
+            k_4 &= f(t_n+h, y_n+h k_3), \\
+            y_{n+1} &= y_n+\frac{h}{6}(k_1+2k_2+2k_3+k_4).
+            \end{aligned}
+            \]
+          </div>
+          <p>RK4 is usually much more accurate than Euler at the same step size for smooth problems.</p>
+        </section>
+
+        <section id="advection">
+          <h2>3. Linear advection equation</h2>
+          <p>The constant-speed advection equation is</p>
+          <div class="formula">\[ u_t + a u_x = 0. \]</div>
+          <p>
+            For \(a&gt;0\) and Courant number \(\lambda=a\Delta t/\Delta x\), the exact solution translates the
+            initial data: \(u(x,t)=u_0(x-at)\).
+          </p>
+
+          <h3>3.1 Upwind and downwind schemes</h3>
+          <p>The stable first-order upwind scheme for \(a&gt;0\) is</p>
+          <div class="formula">\[ u_i^{n+1}=u_i^n-\lambda(u_i^n-u_{i-1}^n). \]</div>
+          <p>The downwind scheme uses the wrong information direction:</p>
+          <div class="formula">\[ u_i^{n+1}=u_i^n-\lambda(u_{i+1}^n-u_i^n), \]</div>
+          <p>and is generally unstable for positive \(a\).</p>
+
+          <h3>3.2 FTCS / centered scheme</h3>
+          <div class="formula">\[ u_i^{n+1}=u_i^n-\frac{\lambda}{2}(u_{i+1}^n-u_{i-1}^n). \]</div>
+          <p>This centered-in-space, forward-in-time discretization is simple but unstable for pure advection.</p>
+
+          <h3>3.3 Lax-Friedrichs</h3>
+          <div class="formula">\[ u_i^{n+1}=\frac{1}{2}(u_{i+1}^n+u_{i-1}^n)-\frac{\lambda}{2}(u_{i+1}^n-u_{i-1}^n). \]</div>
+          <p>It is robust under the CFL condition but adds numerical diffusion.</p>
+
+          <h3>3.4 Leapfrog</h3>
+          <div class="formula">\[ u_i^{n+1}=u_i^{n-1}-\lambda(u_{i+1}^n-u_{i-1}^n). \]</div>
+          <p>
+            Leapfrog is second-order accurate and non-dissipative for smooth linear advection, but it requires a
+            start-up step and can support a computational mode.
+          </p>
+
+          <h3>3.5 Lax-Wendroff</h3>
+          <div class="formula">
+            \[
+            u_i^{n+1}=u_i^n-\frac{\lambda}{2}(u_{i+1}^n-u_{i-1}^n)
+            +\frac{\lambda^2}{2}(u_{i+1}^n-2u_i^n+u_{i-1}^n).
+            \]
+          </div>
+          <p>
+            It is second-order accurate, but discontinuities or sharp fronts may produce dispersive oscillations.
+          </p>
+        </section>
+
+        <section id="burgers">
+          <h2>4. Inviscid Burgers equation</h2>
+          <p>The inviscid Burgers equation is</p>
+          <div class="formula">\[ u_t + \left(\frac{u^2}{2}\right)_x = 0, \qquad \text{equivalently} \qquad u_t+u u_x=0. \]</div>
+          <p>
+            Smooth solutions can be understood by characteristics. If \(u(x,0)=u_0(x)\), then \(u\) is constant
+            along curves
+          </p>
+          <div class="formula">\[ x(t)=\xi+u_0(\xi)t. \]</div>
+          <p>This reference description is valid only before characteristic crossing, that is, before shock formation.</p>
+
+          <h3>4.1 MacCormack predictor-corrector</h3>
+          <p>For flux \(f(u)=u^2/2\), one common MacCormack form is</p>
+          <div class="formula">
+            \[
+            \begin{aligned}
+            u_i^* &= u_i^n-\frac{\Delta t}{\Delta x}\left(f(u_{i+1}^n)-f(u_i^n)\right), \\
+            u_i^{n+1} &= \frac{1}{2}\left[u_i^n+u_i^*-
+            \frac{\Delta t}{\Delta x}\left(f(u_i^*)-f(u_{i-1}^*)\right)\right].
+            \end{aligned}
+            \]
+          </div>
+          <p>
+            The method is second-order accurate for smooth solutions, but non-oscillatory shock capturing requires
+            additional care.
+          </p>
+
+          <h3>4.2 Lax-Friedrichs for conservation laws</h3>
+          <div class="formula">
+            \[
+            u_i^{n+1}=\frac{1}{2}(u_{i+1}^n+u_{i-1}^n)-
+            \frac{\Delta t}{2\Delta x}\left(f(u_{i+1}^n)-f(u_{i-1}^n)\right).
+            \]
+          </div>
+          <p>This method is more diffusive but often more robust near steep gradients.</p>
+        </section>
+
+        <section id="heat">
+          <h2>5. Heat equation</h2>
+          <p>For</p>
+          <div class="formula">\[ u_t=\alpha u_{xx}, \]</div>
+          <p>the explicit centered finite-difference scheme is</p>
+          <div class="formula">
+            \[
+            u_i^{n+1}=u_i^n+r(u_{i+1}^n-2u_i^n+u_{i-1}^n), \qquad r=\frac{\alpha\Delta t}{\Delta x^2}.
+            \]
+          </div>
+          <p>
+            For the one-dimensional explicit method with standard centered differences, stability requires
+            approximately \(r\leq 1/2\). For the sine initial condition \(u(x,0)=\sin(\pi x)\) with homogeneous
+            Dirichlet boundaries, the exact solution is
+          </p>
+          <div class="formula">\[ u(x,t)=e^{-\alpha\pi^2t}\sin(\pi x). \]</div>
+        </section>
+
+        <section id="wave">
+          <h2>6. Wave equation</h2>
+          <p>The one-dimensional wave equation is</p>
+          <div class="formula">\[ u_{tt}=c^2u_{xx}. \]</div>
+          <p>A standard second-order centered method is</p>
+          <div class="formula">
+            \[
+            u_i^{n+1}=2u_i^n-u_i^{n-1}+\sigma^2(u_{i+1}^n-2u_i^n+u_{i-1}^n), \qquad
+            \sigma=\frac{c\Delta t}{\Delta x}.
+            \]
+          </div>
+          <p>
+            The CFL condition is \(\sigma\leq 1\) in one space dimension. For sine modes with homogeneous Dirichlet
+            boundaries, the exact solution has the form
+          </p>
+          <div class="formula">\[ u(x,t)=\sin(m\pi x)\cos(cm\pi t) \]</div>
+          <p>when the initial velocity is zero.</p>
+        </section>
+
+        <section id="laplace">
+          <h2>7. Laplace equation</h2>
+          <p>The two-dimensional Laplace equation is</p>
+          <div class="formula">\[ \Delta u=0. \]</div>
+          <p>On a uniform grid, the five-point stencil gives the fixed-point update</p>
+          <div class="formula">\[ u_{i,j}=\frac{1}{4}(u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}). \]</div>
+          <p>
+            The repository includes Jacobi, Gauss-Seidel, red-black Gauss-Seidel, and successive over-relaxation
+            variants. SOR uses
+          </p>
+          <div class="formula">
+            \[
+            u_{i,j}^{\text{new}}=(1-\omega)u_{i,j}^{\text{old}}+
+            \frac{\omega}{4}(u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}),
+            \]
+          </div>
+          <p>where \(1&lt;\omega&lt;2\) is often used to accelerate convergence.</p>
+        </section>
+
+        <section id="poisson">
+          <h2>8. Poisson equation</h2>
+          <p>The one-dimensional model problem is</p>
+          <div class="formula">\[ -u''=f, \qquad u(0)=u(1)=0. \]</div>
+          <p>With central differences,</p>
+          <div class="formula">\[ \frac{2u_i-u_{i-1}-u_{i+1}}{h^2}=f_i. \]</div>
+          <p>This leads to a tridiagonal linear system.</p>
+          <p>In two dimensions, the five-point stencil for</p>
+          <div class="formula">\[ -\Delta u=f \]</div>
+          <p>is</p>
+          <div class="formula">
+            \[
+            \frac{4u_{i,j}-u_{i+1,j}-u_{i-1,j}-u_{i,j+1}-u_{i,j-1}}{h^2}=f_{i,j}.
+            \]
+          </div>
+          <p>
+            The resulting sparse symmetric positive definite system can be solved iteratively, for example by
+            conjugate gradients.
+          </p>
+
+          <h3>8.1 Conjugate gradients</h3>
+          <p>For \(Au=b\) with \(A\) symmetric positive definite, conjugate gradients iterates</p>
+          <div class="formula">
+            \[
+            \alpha_k=\frac{r_k^Tr_k}{p_k^TAp_k}, \qquad
+            u_{k+1}=u_k+\alpha_k p_k,
+            \]
+            \[
+            r_{k+1}=r_k-\alpha_k A p_k, \qquad
+            \beta_k=\frac{r_{k+1}^Tr_{k+1}}{r_k^Tr_k}, \qquad
+            p_{k+1}=r_{k+1}+\beta_k p_k.
+            \]
+          </div>
+        </section>
+
+        <section id="fem">
+          <h2>9. Finite element method</h2>
+          <p>For the one-dimensional Poisson problem</p>
+          <div class="formula">\[ -u''=f, \qquad u(0)=u(1)=0, \]</div>
+          <p>the weak form is: find \(u\in H_0^1(0,1)\) such that</p>
+          <div class="formula">\[ \int_0^1 u'(x)v'(x)\,dx=\int_0^1 f(x)v(x)\,dx \]</div>
+          <p>for all test functions \(v\in H_0^1(0,1)\). With piecewise-linear basis functions \(\phi_i\), the discrete system is</p>
+          <div class="formula">
+            \[
+            K_{ij}=\int_0^1 \phi_i'(x)\phi_j'(x)\,dx, \qquad
+            F_i=\int_0^1 f(x)\phi_i(x)\,dx.
+            \]
+          </div>
+          <p>
+            The repository includes a one-dimensional FEM implementation and a small structured-mesh two-dimensional
+            P1 implementation for educational use.
+          </p>
+        </section>
+
+        <section id="eikonal">
+          <h2>10. Eikonal equation</h2>
+          <p>The Eikonal equation is</p>
+          <div class="formula">\[ F(x,y)|\nabla T(x,y)|=1, \]</div>
+          <p>
+            where \(T\) is the arrival time and \(F&gt;0\) is a speed. A first-order upwind discretization uses the
+            smallest neighbouring values in each coordinate direction. Let
+          </p>
+          <div class="formula">
+            \[
+            a=\min(T_{i-1,j},T_{i+1,j}), \qquad
+            b=\min(T_{i,j-1},T_{i,j+1}), \qquad
+            s=\frac{h}{F_{i,j}}.
+            \]
+          </div>
+          <p>The local update solves</p>
+          <div class="formula">
+            \[
+            \max\left(\frac{T-a}{h},0\right)^2+
+            \max\left(\frac{T-b}{h},0\right)^2=\frac{1}{F_{i,j}^2}.
+            \]
+          </div>
+          <p>In practical form,</p>
+          <div class="formula">
+            \[
+            T=\begin{cases}
+            \min(a,b)+s, & |a-b|\geq s, \\
+            \dfrac{a+b+\sqrt{2s^2-(a-b)^2}}{2}, & |a-b|&lt;s.
+            \end{cases}
+            \]
+          </div>
+
+          <h3>10.1 Fast Marching Method algorithm</h3>
+          <ol class="step-list">
+            <li>Set source nodes to \(T=0\) and mark them as accepted.</li>
+            <li>Set all other nodes to \(T=\infty\).</li>
+            <li>Insert neighbours of accepted nodes into a min-priority queue after applying the local upwind update.</li>
+            <li>Repeatedly remove the trial node with smallest tentative arrival time.</li>
+            <li>Mark that node as accepted.</li>
+            <li>Update its non-accepted neighbours using accepted neighbouring values.</li>
+            <li>Continue until the priority queue is empty.</li>
+          </ol>
+          <p>This produces a monotone front propagation for the first-order discretization.</p>
+        </section>
+
+        <section id="fdtd">
+          <h2>11. Minimal one-dimensional FDTD</h2>
+          <p>
+            For a one-dimensional electromagnetic wave in free space, a simple staggered update can be written using
+            electric and magnetic fields \(E\) and \(H\):
+          </p>
+          <div class="formula">
+            \[
+            E_i^{n+1}=E_i^n+C_E\left(H_i^{n+1/2}-H_{i-1}^{n+1/2}\right),
+            \]
+            \[
+            H_i^{n+3/2}=H_i^{n+1/2}+C_H\left(E_{i+1}^{n+1}-E_i^{n+1}\right).
+            \]
+          </div>
+          <p>
+            The fields are staggered in both space and time. This module is intentionally minimal and is included as a
+            starting point for later electromagnetic-wave examples.
+          </p>
+        </section>
+
+        <section id="validation">
+          <h2>12. Validation philosophy</h2>
+          <p>
+            The examples emphasize visual comparison against exact or reference solutions when they are available.
+            Examples include exact ODE solutions, exact advection translations, pre-shock Burgers characteristics,
+            sine-mode heat and wave references, manufactured Poisson solutions, FEM exact-solution comparisons, and
+            Eikonal distance contours.
+          </p>
+          <div class="doc-actions">
+            <a class="primary-button" href="https://github.com/fluidgravityaccelerations/computational-differential-equations" target="_blank" rel="noreferrer">Open repository</a>
+            <a class="secondary-button" href="index.html#projects">Back to project gallery</a>
+          </div>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> FluidGravity Accelerations</p>
+    <a href="index.html#top">Home</a>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
