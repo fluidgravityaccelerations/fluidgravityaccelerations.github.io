@@ -589,3 +589,45 @@ h3 {
     top: auto;
   }
 }
+
+
+/* Learning paths and legacy archive */
+.learning-grid, .video-grid, .archive-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.learning-card, .video-grid article, .archive-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.learning-card h3, .video-grid h3, .archive-card h3 { margin-top: 1rem; }
+.learning-card p, .video-grid p, .archive-card p { color: var(--muted); line-height: 1.7; }
+.learning-card a, .legacy-link { color: var(--cyan); font-weight: 800; }
+.source-note, .archive-footnote { font-size: .92rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.video-grid article > span { color: var(--orange); font-weight: 900; }
+.callout {
+  border-left: 4px solid var(--orange); padding: 1rem 1.2rem;
+  color: var(--muted); line-height: 1.7; background: rgba(255,165,31,.08);
+}
+.archive-controls { display:grid; grid-template-columns: minmax(0,1fr) minmax(220px,.35fr) auto; gap:1rem; align-items:end; margin:1.5rem 0; }
+.archive-controls label { display:grid; gap:.45rem; color:var(--muted); font-weight:700; }
+.archive-controls input, .archive-controls select {
+  width:100%; border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem;
+  color:var(--text); background:#0b1d33; font:inherit;
+}
+#article-count { color:var(--muted); white-space:nowrap; padding-bottom:.8rem; }
+.archive-card-meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; color:var(--muted); font-size:.84rem; }
+.archive-tag { border-radius:999px; padding:.28rem .55rem; font-weight:800; font-size:.72rem; background:rgba(255,255,255,.09); }
+.archive-tag.site { color:#06111f; background:var(--cyan); }
+.archive-tag.video { color:#06111f; background:var(--orange); }
+.archive-tag.course { color:#06111f; background:#9ce1c0; }
+.archive-tag.archive { color:var(--muted); }
+.archive-categories { font-size:.82rem; }
+.archive-note { font-size:.92rem; }
+.legacy-link.unavailable { color:var(--muted); font-weight:500; }
+.archive-card[hidden] { display:none; }
+@media (max-width: 900px) { .learning-grid, .video-grid, .archive-list { grid-template-columns:1fr; } .archive-controls { grid-template-columns:1fr; } #article-count { padding:0; } }

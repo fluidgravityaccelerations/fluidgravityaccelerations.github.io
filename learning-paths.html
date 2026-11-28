@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learning paths and technical video ideas from FluidGravity Accelerations." />
+  <title>Learning Paths | FluidGravity Accelerations</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
+    <nav class="site-nav" aria-label="Main navigation"><a href="index.html#projects">Projects</a><a href="learning-paths.html" aria-current="page">Learning</a><a href="legacy-archive.html">Archive</a><a href="index.html#about">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main>
+    <section class="doc-hero section-shell">
+      <div><p class="eyebrow">Courses and technical explainers</p><h1>Learning paths built from working code.</h1><p class="hero-text">A curated plan for turning the current repositories and the most reusable ideas from the Orange Owl Solutions archive into clear, reproducible learning material.</p><div class="hero-actions"><a class="primary-button" href="index.html#projects">Explore current projects</a><a class="secondary-button" href="legacy-archive.html">Browse the 2012–2017 archive</a></div></div>
+      <div class="doc-badge"><span>LEARN</span><strong>Concept<br />Code<br />Validation<br />Performance</strong></div>
+    </section>
+    <section class="section-shell learning-content">
+      <div class="section-heading"><p class="eyebrow">Proposed course paths</p><h2>Build a coherent curriculum</h2><p class="hero-text">The archive supplies examples and questions, not ready-made current lessons. Each path below is a proposal to develop and validate.</p></div>
+      <div class="learning-grid">
+        <article class="learning-card"><span class="tag">Course draft</span><h3>Basic CUDA Programming</h3><p>Introduce the CUDA execution model, host/device roles, kernels, grids and blocks, indexing, memory transfers, error checking, and timing. Use the current lesson sequence and beginner-friendly notebooks as the source of truth.</p><p class="source-note">Archive themes to revisit: launch configuration, memory movement, timing, and simple kernels.</p></article>
+        <article class="learning-card"><span class="tag">Future course</span><h3>Advanced CUDA Programming</h3><p>Develop performance reasoning from memory access and coalescing to data dependencies, shared memory, reductions, atomics, streams, and profiling. Keep the teaching examples small and benchmark each claim on a stated GPU.</p><p class="source-note">Archive seeds: coalescing, data dependency, tiled matrix multiplication, atomics, pinned memory, and multi-GPU timing.</p></article>
+        <article class="learning-card"><span class="tag">Future course</span><h3>Numerical Computing on GPUs</h3><p>Connect discretized numerical problems to kernels: interpolation, finite differences, moving averages, convolution, FFTs, and sparse linear algebra. Emphasize reference solutions, error measures, and end-to-end cost.</p><p class="source-note">Archive seeds: FDTD, interpolation, cuFFT, filters, diffusion, sparse systems, and reductions.</p></article>
+        <article class="learning-card"><span class="tag">Future course</span><h3>Optimization Algorithms in Practice</h3><p>Explain genetic algorithms, particle swarm optimization, ant colony optimization, and differential evolution. Separate algorithmic intuition from GPU implementation and show when parallel evaluation is useful.</p><p class="source-note">Archive seeds: the heuristic-optimization series and its CUDA implementation examples.</p></article>
+      </div>
+    </section>
+    <section class="section-shell video-panel">
+      <div class="section-heading"><p class="eyebrow">YouTube · technical explainers</p><h2>Short, useful demonstrations</h2><p class="hero-text">Each video should teach one technical point, show a reproducible experiment, and point to code. The aim is practical understanding, not a sales pitch.</p></div>
+      <div class="video-grid">
+        <article><span>01</span><h3>What coalescing changes</h3><p>Map warp addresses to memory transactions and compare a simple data-layout example.</p></article>
+        <article><span>02</span><h3>When shared memory helps</h3><p>Contrast a tiled 2D stencil with a case where cache reuse already makes staging unhelpful.</p></article>
+        <article><span>03</span><h3>Atomics and contention</h3><p>Use a small histogram to show correctness, serialization, and an alternative strategy.</p></article>
+        <article><span>04</span><h3>Direct N-body and Barnes–Hut</h3><p>Compare exact all-pairs forces with a hierarchical approximation and visualize the trajectories.</p></article>
+        <article><span>05</span><h3>Interpolation with a reference</h3><p>Compare nearest, bilinear, and cubic reconstruction against a known high-resolution image.</p></article>
+        <article><span>06</span><h3>How to time a GPU kernel</h3><p>Separate kernel time from transfers and launch overhead; use warm-up and repeated batches.</p></article>
+        <article><span>07</span><h3>FDTD as a stencil computation</h3><p>Connect the numerical update, boundary conditions, stability, and device memory traffic.</p></article>
+        <article><span>08</span><h3>FFT batches and streams</h3><p>Explain batching and asynchronous overlap with current library APIs and a measured example.</p></article>
+      </div>
+      <p class="callout">The old archive includes implementation details tied to earlier CUDA toolkits and hardware. Those details must be checked and rewritten before a video is recorded.</p>
+    </section>
+    <section class="section-shell about-panel"><div><p class="eyebrow">Editorial rule</p><h2>Keep evidence close to every performance claim.</h2></div><p>Future teaching material should show correctness against a CPU or analytical reference, report the hardware and workload, distinguish kernel from end-to-end timing, and avoid presenting one GPU result as a universal guarantee. The <a class="text-link" href="legacy-archive.html">legacy archive</a> is a source map, not a compatibility promise.</p></section>
+  </main>
+  <footer class="site-footer"><p>© <span id="year"></span> FluidGravity Accelerations</p><a href="index.html#top">Home</a></footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

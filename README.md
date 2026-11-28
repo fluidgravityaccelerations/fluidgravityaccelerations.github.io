@@ -1,16 +1,14 @@
-# FluidGravity Accelerations GitHub Pages site
+# FluidGravity Accelerations website draft
 
-Upload these files and folders to the root of the `fluidgravityaccelerations.github.io` repository:
+This is a static GitHub Pages site. Upload the contents of this folder to the root of the `fluidgravityaccelerations.github.io` repository. No build step is required.
 
-- `index.html`
-- `computational-differential-equations.html`
-- `styles.css`
-- `assets/fluidgravity-logo.png`
-- `assets/favicon.png`
+## Pages
 
-The site uses static HTML and CSS, so it works directly on GitHub Pages without a build step.
-The documentation page uses MathJax from a CDN to render the mathematical formulas.
+- `index.html`: home, projects, and learning overview.
+- `computational-differential-equations.html`: existing numerical-methods reference page.
+- `learning-paths.html`: current course direction and proposed technical-video topics.
+- `legacy-archive.html`: searchable index of the 176 posts in the 10 January 2018 WordPress export.
+- `legacy-articles.csv`: editable article-by-article editorial classification.
+- `content-migration-plan.md`: rationale, proposed course paths, video ideas, and the complete article inventory.
 
-After publishing, the documentation page will be available at:
-
-`https://fluidgravityaccelerations.github.io/computational-differential-equations.html`
+The legacy index preserves original article links, which may no longer resolve. It does not migrate historical code or attachments and clearly labels the old material as unverified. Before publishing, confirm the GitHub repository links and replace course-status wording if the catalog changes.
