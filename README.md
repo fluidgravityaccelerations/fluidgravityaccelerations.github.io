@@ -20,4 +20,13 @@ Before publishing, verify the GitHub repository links and add YouTube playlist U
 
 ## Documents comments
 
-The comments widget on `documents.html` uses Utterances and GitHub Issues. Before publishing, make sure the public `fluidgravityaccelerations/fluidgravityaccelerations.github.io` repository has Issues enabled and install the Utterances GitHub App for that repository. Commenters must sign in with GitHub; review and reply to posts in the Issues tab. The widget associates the discussion with the page pathname.
+The comments widget on `documents.html` uses Utterances and GitHub Issues. Commenters do not install Utterances: they sign in with GitHub in the widget, authorize the app, and then post or reply. Comments are public.
+
+One-time setup for the site owner:
+
+1. Confirm that `fluidgravityaccelerations/fluidgravityaccelerations.github.io` is public and that Issues are enabled in the repository settings.
+2. [Install the Utterances GitHub App](https://github.com/marketplace/utterances) and grant it access only to this repository.
+3. Keep the widget configuration in `documents.html` pointed at this repository. It maps the discussion to the page pathname.
+4. After deployment, test the widget. Utterances creates or finds the matching GitHub issue; review, reply to, or remove comments in the repository's Issues tab.
+
+GitHub sign-in reduces anonymous submissions, but does not automatically classify every low-quality message. Use GitHub's issue moderation tools to handle unwanted comments.
