@@ -17,3 +17,7 @@ Static GitHub Pages site. Upload the contents of this folder to the root of the 
 - `styles.css`, `assets/`: site styling and brand assets.
 
 Before publishing, verify the GitHub repository links and add YouTube playlist URLs after the playlists are public. Future paid books and courses can be added as a separate stream when ready.
+
+## Documents comments
+
+The comments widget on `documents.html` uses Utterances and GitHub Issues. Before publishing, make sure the public `fluidgravityaccelerations/fluidgravityaccelerations.github.io` repository has Issues enabled and install the Utterances GitHub App for that repository. Commenters must sign in with GitHub; review and reply to posts in the Issues tab. The widget associates the discussion with the page pathname.
