@@ -638,3 +638,94 @@ h3 {
 .track-card a { margin-top: auto; padding-top: 1rem; }
 .inventory-heading { margin-top: 4rem; }
 @media (max-width: 900px) { .track-grid { grid-template-columns: 1fr; } }
+
+/* Documents page typography and discussion widget */
+.documents-page .eyebrow {
+  color: #ffdf3f;
+}
+.documents-page .doc-hero {
+  grid-template-columns: 1fr;
+  padding-top: 4.2rem;
+  padding-bottom: 1rem;
+}
+.documents-page .doc-hero h1 {
+  max-width: none;
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  margin-bottom: 0;
+}
+.documents-page .documents-content {
+  padding-top: 1.3rem;
+  padding-bottom: 2rem;
+}
+.documents-page .learning-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.documents-page .learning-card {
+  max-width: 760px;
+  padding: 1.5rem;
+}
+.documents-page .learning-card h2 {
+  font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+  color: #ffdf3f !important;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.documents-page .comments-section {
+  padding-top: 2rem;
+}
+.documents-page .comments-heading {
+  max-width: 760px;
+}
+.documents-page .comments-heading h2 {
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  color: #ffdf3f !important;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin-bottom: 0;
+  padding-bottom: 2rem;
+}
+.documents-page .comments-heading > p:last-child {
+  max-width: 720px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.documents-page .chapter-download {
+  display: block;
+  margin-top: 1.75rem;
+}
+.documents-page .comments-widget {
+  max-width: 760px;
+  min-height: 160px;
+  margin-top: 1.25rem;
+}
+
+.documents-page .comment-guide {
+  max-width: 760px;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  line-height: 1.65;
+}
+.documents-page .comment-guide summary {
+  color: var(--cyan);
+  cursor: pointer;
+  font-weight: 700;
+}
+.documents-page .comment-guide ol {
+  padding-left: 1.3rem;
+}
+.documents-page .comment-guide li + li {
+  margin-top: 0.4rem;
+}
+.documents-page .comment-guide p {
+  margin-bottom: 0;
+}
