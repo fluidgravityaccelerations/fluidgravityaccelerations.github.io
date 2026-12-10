@@ -24,9 +24,10 @@ The comments widget on `documents.html` uses Utterances and GitHub Issues. Comme
 
 One-time setup for the site owner:
 
-1. Confirm that `fluidgravityaccelerations/fluidgravityaccelerations.github.io` is public and that Issues are enabled in the repository settings.
-2. [Install the Utterances GitHub App](https://github.com/marketplace/utterances) and grant it access only to this repository.
-3. Keep the widget configuration in `documents.html` pointed at this repository. It maps the discussion to the page pathname.
-4. After deployment, test the widget. Utterances creates or finds the matching GitHub issue; review, reply to, or remove comments in the repository's Issues tab.
+1. Confirm that `fluidgravityaccelerations/fluidgravityaccelerations.github.io` is public and that Issues are enabled under the repository's **Settings → General → Features**.
+2. Open the [Utterances app on GitHub Marketplace](https://github.com/marketplace/utterances) and choose **Install**.
+3. Select **Only select repositories**, then choose `fluidgravityaccelerations/fluidgravityaccelerations.github.io`. Approve the installation. For a repository owned by an organization, you need permission to install apps there.
+4. Keep the widget configuration in `documents.html` pointed at this repository. It maps the discussion to the page pathname.
+5. After deployment, test the widget. Utterances creates or finds the matching GitHub issue; review, reply to, or remove comments in the repository's **Issues** tab.
 
 GitHub sign-in reduces anonymous submissions, but does not automatically classify every low-quality message. Use GitHub's issue moderation tools to handle unwanted comments.
