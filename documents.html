@@ -6,7 +6,100 @@
   <meta name="description" content="Book chapters from FluidGravity Accelerations." />
   <title>Documents | FluidGravity Accelerations</title>
   <link rel="icon" href="assets/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <style>
+    /* Keep these page-specific rules local so they cannot be missed when the page is replaced. */
+    body.documents-page .doc-hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      padding-top: 4.2rem;
+      padding-bottom: 1rem;
+    }
+    body.documents-page .doc-hero h1 {
+      max-width: none;
+      font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+      line-height: 1.08;
+      margin-bottom: 0;
+    }
+    body.documents-page .documents-content {
+      padding-top: 1.3rem;
+      padding-bottom: 2rem;
+    }
+    body.documents-page .learning-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    body.documents-page .learning-card {
+      max-width: 760px;
+      padding: 1.5rem;
+    }
+    body.documents-page .algorithm-title {
+      color: #ffe13b !important;
+      font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body.documents-page .chapter-card-content {
+      display: grid;
+      row-gap: 1.9rem;
+    }
+    body.documents-page .chapter-download {
+      display: block;
+      margin: 0;
+    }
+    body.documents-page .comments-section {
+      padding-top: 2rem;
+    }
+    body.documents-page .comments-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+      max-width: 760px;
+    }
+    body.documents-page .comments-heading .eyebrow,
+    body.documents-page .comments-heading .comments-title,
+    body.documents-page .comments-heading p {
+      margin: 0;
+    }
+    body.documents-page .comments-title {
+      color: #ffe13b !important;
+      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      line-height: 1.15;
+    }
+    body.documents-page .comments-heading > p:last-child {
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    body.documents-page .comments-widget {
+      max-width: 760px;
+      min-height: 160px;
+      margin-top: 1.25rem;
+    }
+    body.documents-page .comment-guide {
+      max-width: 760px;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    body.documents-page .comment-guide summary {
+      color: var(--cyan);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    body.documents-page .comment-guide ol {
+      padding-left: 1.3rem;
+    }
+    body.documents-page .comment-guide li + li {
+      margin-top: 0.4rem;
+    }
+    body.documents-page .comment-guide p {
+      margin-bottom: 0;
+    }
+  </style>
 </head>
 <body class="documents-page">
   <header class="site-header">
@@ -34,8 +127,10 @@
     <section class="section-shell documents-content" aria-label="Available book chapters">
       <div class="learning-grid">
         <article class="learning-card">
-          <h2 class="algorithm-title">Algorithms in CUDA</h2>
-          <a class="chapter-download" href="documents/chapter01_a_first_cuda_program.pdf" download>Download Chapter 1 — A First CUDA Program (PDF)</a>
+          <div class="chapter-card-content">
+            <h2 class="algorithm-title">Algorithms in CUDA</h2>
+            <a class="chapter-download" href="documents/chapter01_a_first_cuda_program.pdf" download>Download Chapter 1 — A First CUDA Program (PDF)</a>
+          </div>
         </article>
       </div>
     </section>
