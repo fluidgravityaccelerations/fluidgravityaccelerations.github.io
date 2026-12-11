@@ -1,12 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchmarking an iterative FFT algorithm fairly | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script></head><body><header class="site-header">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchmarking an iterative FFT algorithm fairly | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><meta name="keywords" content="FFT, Gerchberg-Saxton, Benchmarking, NumPy, GPU"><style>
+    .fft-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .fft-article .article-tags a {
+      border:1px solid rgba(255,225,59,.3); border-radius:999px;
+      padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b;
+      font:inherit; font-size:.78rem; line-height:1.5; text-decoration:none;
+    }
+    .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
+    .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
+  </style></head><body><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Benchmarking an iterative FFT algorithm fairly</h1><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>A benchmark answers a particular question. “How expensive is one hundred GS iterations with resident inputs?” and “How long until the measured amplitudes agree within a tolerance?” are different questions. Their results should not be merged into one speedup number.</p>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Benchmarking an iterative FFT algorithm fairly</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Benchmarking">Benchmarking</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=GPU">GPU</a></nav><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>A benchmark answers a particular question. “How expensive is one hundred GS iterations with resident inputs?” and “How long until the measured amplitudes agree within a tolerance?” are different questions. Their results should not be merged into one speedup number.</p>
 <h2>Fix the numerical contract</h2>
 <p>Use identical amplitude arrays and initial complex fields. Fix FFT normalization, zero handling, iteration order and diagnostic cadence. Saving input bytes is more reliable than regenerating arrays from equal seeds in different libraries. Rectangular and odd-sized problems help expose indexing assumptions before performance work begins.</p>
 <p>Precision is another input. NumPy&#x27;s FFT normally promotes complex64 input to complex128. Comparing that result with a complex64 GPU implementation is useful for describing two configurations, but does not isolate a hardware speedup at equal precision. Obtain a genuine FP32 CPU baseline before advertising an FP32 CPU/GPU speedup.</p>

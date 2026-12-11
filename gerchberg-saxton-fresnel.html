@@ -1,12 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From the Fourier plane to Fresnel propagation | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script></head><body><header class="site-header">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From the Fourier plane to Fresnel propagation | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><meta name="keywords" content="FFT, Gerchberg-Saxton, Fresnel, Wave propagation, Python, MATLAB"><style>
+    .fft-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .fft-article .article-tags a {
+      border:1px solid rgba(255,225,59,.3); border-radius:999px;
+      padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b;
+      font:inherit; font-size:.78rem; line-height:1.5; text-decoration:none;
+    }
+    .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
+    .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
+  </style></head><body><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>From the Fourier plane to Fresnel propagation</h1><p class="fft-status">Python code executed. MATLAB source supplied for local verification.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/02-fresnel-gs.ipynb" download>Download self-contained notebook</a></div><p>The first GS example alternates between a spatial field and its Fourier transform. Measurements at two finite distances require a propagation operator. Changing that operator changes the forward model, even when the projection loop looks almost identical.</p>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>From the Fourier plane to Fresnel propagation</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Fresnel">Fresnel</a><a href="articles.html?tag=Wave%20propagation">Wave propagation</a><a href="articles.html?tag=Python">Python</a><a href="articles.html?tag=MATLAB">MATLAB</a></nav><p class="fft-status">Python code executed. MATLAB source supplied for local verification.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/02-fresnel-gs.ipynb" download>Download self-contained notebook</a></div><p>The first GS example alternates between a spatial field and its Fourier transform. Measurements at two finite distances require a propagation operator. Changing that operator changes the forward model, even when the projection loop looks almost identical.</p>
 <h2>A discrete Fresnel model</h2>
 <p>For a monochromatic paraxial field sampled with pixel spacing Δ, the frequency-domain propagation multiplier is:</p>
 <div class="formula">\[H_z(f_x,f_y)=\exp[-i\pi\lambda z(f_x^2+f_y^2)],\qquad
