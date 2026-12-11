@@ -1,9 +1,51 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFT-based Algorithms | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script></head><body><header class="site-header">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFT-based Algorithms | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    .fft-index-page .fft-article h1 {
+      color: var(--text, #f2f6ff);
+    }
+    .fft-index-page .fft-article h2 {
+      color: #ffe13b;
+    }
+    .fft-index-page .fft-series-list {
+      margin-top: 1.5rem;
+    }
+    .fft-index-page .fft-series-list h3 {
+      margin: 0;
+      line-height: 1.4;
+    }
+    .fft-index-page .fft-series-list article:nth-child(odd) h3,
+    .fft-index-page .fft-series-list article:nth-child(odd) h3 a {
+      color: var(--text, #f2f6ff);
+    }
+    .fft-index-page .fft-series-list article:nth-child(even) h3,
+    .fft-index-page .fft-series-list article:nth-child(even) h3 a {
+      color: #ffe13b;
+    }
+    .fft-index-page .fft-series-list a:focus-visible {
+      outline: 2px solid #ffe13b;
+      outline-offset: 4px;
+    }
+  </style>
+</head><body class="fft-index-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p class="eyebrow">Numerical computing · independent examples</p><h1>FFT-based Algorithms</h1><p>A growing collection of small examples organised by problem family. Gerchberg–Saxton is the first track; convolution, filtering, wave propagation and spectral methods can be added independently.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download complete repository</a><a href="articles.html">All articles</a></div><h2>First track: Gerchberg–Saxton</h2><div class="fft-series-list"><article><p>Part 1</p><h3><a href="gerchberg-saxton-phase-retrieval.html">Gerchberg–Saxton: from two amplitudes to a complex field</a></h3><p>CPU code and numerical checks executed.</p></article><article><p>Part 2</p><h3><a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></h3><p>Python code executed. MATLAB source supplied for local verification.</p></article><article><p>Part 3</p><h3><a href="gerchberg-saxton-pycuda.html">Gerchberg–Saxton on the GPU with PyCUDA</a></h3><p>Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p></article><article><p>Part 4</p><h3><a href="gerchberg-saxton-cufft-thrust.html">CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</a></h3><p>Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p></article><article><p>Part 5</p><h3><a href="gerchberg-saxton-benchmarks.html">Benchmarking an iterative FFT algorithm fairly</a></h3><p>CPU code and numerical checks executed.</p></article><article><p>Part 6</p><h3><a href="gerchberg-saxton-optimization.html">Optimizing GS projections without changing the problem</a></h3><p>Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p></article><article><p>Part 7</p><h3><a href="gerchberg-saxton-multiplane.html">Multiple measurement planes and sequential GS updates</a></h3><p>CPU code and numerical checks executed.</p></article><article><p>Technical note</p><h3><a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></h3><p>CPU code and numerical checks executed.</p></article></div><h2>Independent examples</h2><p>Each folder contains the code and dependencies needed for that example. The examples share data formats and mathematical conventions, rather than a central solver framework. CPU notebooks embed their source for direct Colab use.</p><h2>Two different tasks</h2><p>The track separates compatible-data phase retrieval from phase-only synthesis with a prescribed flat spectrum. The repository includes an additional phase-only script and <a href="notebooks/07-phase-only-gs.ipynb" download>self-contained notebook</a>, with energy normalization and reconstruction from the Fourier phase.</p><h2>Validation</h2><p>Eleven CPU numerical checks passed. Four CPU notebooks were executed cell by cell, excluding installation commands. GPU code and MATLAB source require target-environment verification. Sample CPU benchmark timings are not GPU performance estimates.</p></main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
+  </header><main class="fft-article">
+  <h1>FFT-based Algorithms</h1>
+  <div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download complete repository</a><a href="articles.html">All articles</a></div>
+  <h2>First track: Gerchberg–Saxton</h2>
+  <div class="fft-series-list">
+    <article><h3><a href="gerchberg-saxton-phase-retrieval.html">Gerchberg–Saxton: from two amplitudes to a complex field</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-pycuda.html">Gerchberg–Saxton on the GPU with PyCUDA</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-cufft-thrust.html">CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-benchmarks.html">Benchmarking an iterative FFT algorithm fairly</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-optimization.html">Optimizing GS projections without changing the problem</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-multiplane.html">Multiple measurement planes and sequential GS updates</a></h3></article>
+    <article><h3><a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></h3></article>
+  </div>
+</main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
