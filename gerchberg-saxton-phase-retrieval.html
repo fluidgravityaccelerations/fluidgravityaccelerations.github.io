@@ -15,8 +15,7 @@
     .gs-phase-page .gs-steps li + li { margin-top: 0.9rem; }
     .gs-phase-page .formula { overflow-x: auto; padding: 0.5rem 0; }
     .gs-phase-page .gs-results-figure {
-      width: min(1100px, calc(100vw - 2.6rem));
-      position: relative; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 100%;
       margin: 1.5rem 0;
     }
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
@@ -39,6 +38,7 @@
   <h2 id="introduction">Introduction</h2>
   <p>An intensity image gives the squared magnitude of a complex field. It does not give its phase. If we measure intensity in a spatial plane and in its Fourier plane, we can ask for a field that agrees with both observations.</p>
   <p>The Gerchberg–Saxton algorithm seeks to recover the phase of a function from the intensity of that function and the intensity of its Fourier transform. It does so by moving repeatedly between the two domains and imposing the measured amplitude in each domain.</p>
+  <p>The original algorithm is described in <a href="#ref-1">[1]</a> and analysed alongside related methods in <a href="#ref-2">[2]</a>. An early experimental application reconstructed the phase of a biological crystal from electron-microscope measurements <a href="#ref-3">[3]</a>.</p>
 </section>
 
 <section aria-labelledby="alternating-projections">
@@ -68,16 +68,19 @@
   </ol>
   <p><strong>The random phase is assigned only once, in Step 1.</strong> Subsequent iterations retain the updated phase rather than drawing a new random phase.</p>
 
-  <h3>Objective and stopping criterion</h3>
-  <p>A useful measure of agreement with the Fourier observation is the normalized amplitude objective</p>
+  <h3>Stopping criteria</h3>
+  <p>The implementation provides two stopping checks. The amplitude check compares the calculated amplitudes with the measured ones:</p>
   <div class="formula">\[
-    J(u_k)=\frac{1}{2}\frac{\|\,|\mathcal F u_k|-B\,\|_2^2}{\|B\|_2^2}.
+    r_k=\max\!\left\{
+      \frac{\|\,|\mathcal F u_k|-B\,\|_2}{\|B\|_2},
+      \frac{\|\,|q_k|-A\,\|_2}{\|A\|_2}
+    \right\}.
   \]</div>
-  <p>It is evaluated <em>before</em> replacing the Fourier amplitude. The change between spatial estimates can be checked using</p>
+  <p>These errors are evaluated before replacing the corresponding amplitudes. The field-change check instead compares two consecutive spatial estimates:</p>
   <div class="formula">\[
     \delta_k=\frac{\|u_{k+1}-u_k\|_2}{\|A\|_2}.
   \]</div>
-  <p>A small \(\delta_k\) means that the estimate has stabilized. Check the amplitude mismatch as well: stabilization can occur while a measurement constraint is still poorly satisfied. A maximum iteration count provides a further stopping condition.</p>
+  <p>The distinction is concrete: \(\delta_k=10^{-9}\) means that the field has barely changed, but \(r_k=10^{-2}\) means that the relative amplitude error is still 1%. A small update therefore tells us when the iterations have stopped making progress; a small amplitude error tells us when the computed field agrees with the measured amplitudes.</p>
 </section>
 
 <section aria-labelledby="implementation">
@@ -92,7 +95,7 @@
   <p><strong>FFTSHIFT is not used in the iterative loop.</strong> NumPy stores the zero-frequency component at index <code>[0, 0]</code>. Both the Fourier amplitude data and the current transformed field use that same native ordering. <code>np.fft.fftshift</code> can move the zero-frequency component to the centre for a spectrum plot; <code>np.fft.ifftshift</code> reverses that rearrangement. If a centred measured spectrum is supplied, convert it to native ordering before passing it to the solver.</p>
 
   <h3>Implementing the amplitude projection</h3>
-  <p>For a nonzero complex sample, the projection is \(P_A(z)=A z/|z|\). At zero, the phase is undefined: this implementation chooses phase zero and returns \(A\). If the target amplitude is also zero, the result is zero. The division is performed only where the current magnitude is nonzero.</p>
+  <p>Here <code>z</code> denotes the current complex value at a single pixel, and <code>A</code> is the measured amplitude at that pixel. In the Fourier plane the target amplitude is <code>B</code>. For a nonzero sample, the projection is \(P_A(z)=A z/|z|\). At zero, the phase is undefined: this implementation chooses phase zero and returns \(A\). If the target amplitude is also zero, the result is zero. The division is performed only where the current magnitude is nonzero.</p>
   <pre><code>def project(field, amplitude):
     magnitude = np.abs(field)
     direction = np.ones_like(field, dtype=np.complex128)
@@ -108,29 +111,53 @@ relative_change = np.linalg.norm(updated - u) / np.linalg.norm(amplitude_space)
 u = updated</code></pre>
 
   <h3>Running the example</h3>
-  <p>Install NumPy and Matplotlib, then run:</p>
+  <p>Run the following commands from <code>examples/inverse-problems/gerchberg-saxton/01-numpy</code>. Install NumPy and Matplotlib, then execute the reference example:</p>
   <pre><code>python -m pip install -r requirements.txt
 python gs_numpy.py --iterations 100 --output results</code></pre>
   <p>The default example uses a 128 × 128 grid. A synthetic complex field supplies the spatial and Fourier intensities and the true phase used for comparison in the figure. The solver receives the measured amplitudes and the initial estimate; the true phase is used only to assess the reconstruction.</p>
-  <p>The default run performs the specified number of iterations. Add <code>--change-tolerance 1e-8</code> to stop when the spatial update is small; that exit is reported as <code>small_update</code>. Alternatively, <code>--tolerance 1e-6</code> checks both normalized amplitude residuals before their projections. These two criteria answer different questions.</p>
+  <p>By default the code runs for the requested number of iterations. The optional checks work as follows:</p>
+  <ul>
+    <li><code>--change-tolerance 1e-8</code> stops when \(\delta_k\leq10^{-8}\): consecutive spatial estimates are almost identical. This exit is labelled <code>small_update</code>.</li>
+    <li><code>--tolerance 1e-3</code> stops when \(r_k\leq10^{-3}\): both relative amplitude errors are at most 0.1% in the normalized Euclidean norm. This exit is labelled <code>converged</code>.</li>
+  </ul>
+  <p>If both options are given, the loop stops when either check is satisfied; the amplitude check has priority if both are satisfied on the same iteration.</p>
 
-  <h3>Amplitude, true phase, reconstructed phase and objective</h3>
+  <h3>Amplitude, stopping error and phases</h3>
   <figure class="gs-results-figure">
     <a href="assets/fft/convergence.png" target="_blank" rel="noopener" aria-label="Open the four-panel Gerchberg-Saxton figure at full resolution">
-      <img src="assets/fft/convergence.png" width="2160" height="1800" loading="lazy" alt="Four panels show spatial amplitude, true spatial phase, reconstructed phase with its global offset aligned, and the Fourier amplitude objective over 100 iterations.">
+      <img src="assets/fft/convergence.png" width="1442" height="1254" loading="lazy" alt="Top row: spatial amplitude and relative amplitude error. Bottom row: true and reconstructed spatial phases.">
     </a>
-    <figcaption>Top left: spatial amplitude. Top right: true phase. Bottom left: reconstructed phase after aligning its global phase offset. Bottom right: \(J(u_k)\), evaluated before the Fourier amplitude projection. Both phase maps use the same colour scale. Click the figure to open the full-resolution image.</figcaption>
+    <figcaption>Top left: spatial amplitude. Top right: the relative amplitude error \(r_k\) used by the amplitude stopping check. Bottom left: true phase. Bottom right: reconstructed phase. The phase maps use the same colour scale.</figcaption>
   </figure>
-  <p>An overall phase offset does not change either measured intensity. For the visual comparison, the reconstructed field is therefore aligned with the reference using the phase of their complex inner product. This removes only that global offset.</p>
-  <p>The plotting code writes the four-panel figure as <code>convergence.png</code> and <code>convergence.svg</code>, and the objective values as <code>objective.csv</code>. The iterate labelled \(k=0\) is the initial estimate before the first Fourier projection.</p>
+  <p>The plotting code writes the four-panel figure as <code>convergence.png</code> and <code>convergence.svg</code>, and the amplitude-error values as <code>amplitude_error.csv</code>. The iterate labelled \(k=0\) is the initial estimate before the first Fourier projection.</p>
 
-  <h3>Reading the result</h3>
-  <p>The spatial amplitude is imposed at the end of each iteration, so agreement with that amplitude alone does not assess the recovered phase. Read the reconstructed phase alongside the objective. To inspect the spatial constraint, evaluate its mismatch after the inverse transform and before imposing the spatial amplitude.</p>
-  <p>The returned field is the final spatial estimate. Its Fourier counterpart is <code>np.fft.fft2(field)</code>; the Fourier field immediately after its own amplitude projection is an intermediate iterate.</p>
+  <h3>Further experiments with the same Fourier model</h3>
+  <p>Use a different output directory for each run:</p>
+  <ul class="gs-experiments">
+    <li>Change only the initial random phase:
+      <pre><code>python gs_numpy.py --seed 21 --iterations 100 --output results/seed21</code></pre>
+    </li>
+    <li>Allow more iterations:
+      <pre><code>python gs_numpy.py --iterations 500 --output results/longer</code></pre>
+    </li>
+    <li>Use an odd rectangular grid:
+      <pre><code>python gs_numpy.py --ny 95 --nx 127 --iterations 100 --output results/rectangle</code></pre>
+    </li>
+    <li>Add noise to the measured intensities:
+      <pre><code>python gs_numpy.py --noise-relative 0.02 --iterations 300 --output results/noise02</code></pre>
+    </li>
+  </ul>
+  <p>In the last run, independent Gaussian noise is added to the two intensities before taking their square roots. Its standard deviation is 2% of the RMS of each clean intensity. Negative noisy values are clipped to zero. The noise seed is fixed independently of the initial-phase seed, so changing <code>--seed</code leaves the noisy data unchanged. Noisy measurements can leave a nonzero amplitude error.</p>
 
-  <h3>Further experiments</h3>
-  <p>Repeat the calculation with another initial phase, change the iteration count, or use an odd rectangular grid. Then add noise to the intensities and compare the objective curves. For comparisons across languages or devices, save the input arrays and initial field rather than relying on equal random seeds.</p>
-  <p>The next article replaces the Fourier-plane mapping with finite-distance Fresnel propagation. Example directory: <code>examples/inverse-problems/gerchberg-saxton/01-numpy</code>.</p>
-  <p>Next: <a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></p>
+  <h3>References and applications</h3>
+  <ol class="gs-references">
+    <li id="ref-1">R. W. Gerchberg and W. O. Saxton, “A practical algorithm for the determination of phase from image and diffraction plane pictures,” <em>Optik</em> <strong>35</strong>(2), 237–246 (1972). The original two-intensity phase-retrieval algorithm.</li>
+    <li id="ref-2">J. R. Fienup, <a href="https://doi.org/10.1364/AO.21.002758">“Phase retrieval algorithms: a comparison,”</a> <em>Applied Optics</em> <strong>21</strong>(15), 2758–2769 (1982). Analysis of GS and related iterative algorithms; discusses electron microscopy and wavefront sensing. <a href="https://sites.rochester.edu/fienup/wp-content/uploads/2019/07/AO82_PRComparison.pdf">Author-hosted PDF</a>.</li>
+    <li id="ref-3">R. Gerchberg, <a href="https://doi.org/10.1038/240404a0">“Holography without Fringes in the Electron Microscope,”</a> <em>Nature</em> <strong>240</strong>, 404–406 (1972). Experimental phase recovery from image and diffraction measurements of a negatively stained catalase crystal.</li>
+  </ol>
 </section>
+<nav class="gs-next-article" aria-label="Next article">
+  <p><strong>Next article</strong></p>
+  <p><a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a> introduces the separate case of intensity measurements in planes at a finite propagation distance.</p>
+</nav>
 </main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>

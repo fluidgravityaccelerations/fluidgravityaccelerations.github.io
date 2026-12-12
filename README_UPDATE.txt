@@ -1,19 +1,18 @@
-FIRST GERCHBERG-SAXTON ARTICLE UPDATE
+REFINED FIRST GERCHBERG-SAXTON ARTICLE
 
-Copy the HTML file and the assets, notebooks and downloads folders into the root
-of your local SITE repository, retaining their directory structure. Replace files
-with matching names. Commit and Push origin in GitHub Desktop.
+Copy the HTML file and the contents of assets, notebooks and downloads into the
+root of the SITE repository, preserving folders and replacing matching files.
+Do not delete existing assets. Commit and Push origin in GitHub Desktop.
 
-The update includes the revised post, large four-panel figure, executable notebook
-and current downloadable repository archive. It does not replace Articles,
-Documents or the FFT series landing page.
+The article and notebook now use the relative amplitude error checked by
+--tolerance; the plotting-only squared objective was removed. The figure is
+contained within the text column and ordered amplitude/error/true/reconstructed.
+The experiment commands include reproducible initialization and intensity noise.
+The page includes three references, including electron-microscopy application.
 
-The separate FFT_GS_reference_update.zip updates the corresponding files in the
-ALGORITHMS repository. Apply that package there if you want its code and tutorial
-source to match the site download.
+The existing GoatCounter HTML hooks are preserved. No post-visits.js or
+post-visits.css file is replaced, so the separate counter fix remains intact.
 
-VISIT COUNTER
-A persistent counter can be implemented with an analytics service such as
-GoatCounter. No counter is activated in this package: a real account/site endpoint
-and its public-counter setting are required. No fabricated zero or browser-only
-local counter has been added.
+The separate FFT_GS_reference_refined.zip updates the corresponding files in
+the ALGORITHMS repository. The website download already includes those changes.
+An old objective.csv from an earlier version is no longer used and can be removed.
