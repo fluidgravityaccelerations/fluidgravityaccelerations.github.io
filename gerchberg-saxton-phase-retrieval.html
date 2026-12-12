@@ -8,36 +8,123 @@
     }
     .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
     .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
-  </style></head><body><header class="site-header">
+  </style><style>
+    .gs-phase-page .fft-article h2 { color: #ffe13b; }
+    .gs-phase-page .fft-article h3 { margin-top: 1.8rem; line-height: 1.35; }
+    .gs-phase-page .gs-steps { padding-left: 1.6rem; }
+    .gs-phase-page .gs-steps li + li { margin-top: 0.9rem; }
+    .gs-phase-page .formula { overflow-x: auto; padding: 0.5rem 0; }
+    .gs-phase-page .gs-results-figure {
+      width: min(1100px, calc(100vw - 2.6rem));
+      position: relative; left: 50%; transform: translateX(-50%);
+      margin: 1.5rem 0;
+    }
+    .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
+    .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
+  </style></head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton: from two amplitudes to a complex field</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div><p>An intensity image gives the squared magnitude of a complex field. It does not give its phase. If we measure intensity in a spatial plane and in its Fourier plane, we can ask for a field that agrees with both observations. This is the first example in <strong>FFT-based Algorithms</strong>, a collection that will also cover convolution, propagation and spectral methods. Gerchberg–Saxton is the first learning track, rather than the organising principle of the entire repository.</p>
-<h2>The unknown and the observations</h2>
-<p>Write the spatial field as u = A exp(iφ). The measurements provide A² and B², where B is the magnitude of the Fourier transform. Always distinguish intensities from amplitudes: the algorithm imposes square roots of measured intensities. Feeding a propagated complex field into an input named intensity changes the problem.</p>
-<p>Our initial experiment generates a smooth complex field with a structured phase. Its spatial amplitude and Fourier amplitude become the data. The solver receives these amplitudes and a random initial field; it never receives the true phase. This construction guarantees compatible data without claiming that the observations uniquely determine the original field.</p>
-<p>The forward FFT is unscaled. The inverse includes 1/(nx ny). Arrays have shape (ny, nx), with x along columns. The implementation uses native FFT ordering. Centred images are a display choice, not a reason to insert shifts into every iteration.</p>
-<h2>Alternating projections</h2>
-<p>The amplitude projection changes the magnitude and preserves the current phase. At a nonzero sample it is P_A(z) = A z/|z|. At zero, phase is undefined; our explicit convention chooses zero phase and returns A. If A is zero, the result is zero. This removes division by zero without replacing an exact projection by division through |z|+epsilon.</p>
-<p>Each iteration transforms the spatial estimate, imposes the Fourier amplitude, transforms back, and imposes the spatial amplitude:</p>
-<pre><code>v = np.fft.fft2(u)
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton: from two amplitudes to a complex field</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div>
+<section aria-labelledby="introduction">
+  <h2 id="introduction">Introduction</h2>
+  <p>An intensity image gives the squared magnitude of a complex field. It does not give its phase. If we measure intensity in a spatial plane and in its Fourier plane, we can ask for a field that agrees with both observations.</p>
+  <p>The Gerchberg–Saxton algorithm seeks to recover the phase of a function from the intensity of that function and the intensity of its Fourier transform. It does so by moving repeatedly between the two domains and imposing the measured amplitude in each domain.</p>
+</section>
+
+<section aria-labelledby="alternating-projections">
+  <h2 id="alternating-projections">Alternating Projections</h2>
+  <p>Let \(u\) be the unknown spatial field and \(\mathcal F u\) its Fourier transform. The measurements are the two intensities</p>
+  <div class="formula">\[
+    I_s=|u|^2,\qquad I_f=|\mathcal F u|^2.
+  \]</div>
+  <p>The corresponding amplitudes are \(A=\sqrt{I_s}\) and \(B=\sqrt{I_f}\). The phase is estimated by alternating between two constraints: a spatial field must have amplitude \(A\), and its Fourier transform must have amplitude \(B\).</p>
+
+  <h3>Why replacing an amplitude is a projection</h3>
+  <p>Consider the set of all spatial fields with the measured amplitude:</p>
+  <div class="formula">\[
+    \mathcal C_A=\{v:\ |v(x,y)|=A(x,y)\}.
+  \]</div>
+  <p>At each sample, the allowed complex values lie on a circle of radius \(A(x,y)\) in the complex plane. The closest point on that circle to a nonzero current estimate has the same phase and the required amplitude. Replacing the amplitude while retaining the phase therefore projects the estimate onto \(\mathcal C_A\).</p>
+  <p>The same operation in the Fourier domain projects onto \(\mathcal C_B=\{w:\ |w|=B\}\). The two amplitude constraints are imposed alternately, with Fourier transforms connecting the domains.</p>
+
+  <h3>The algorithm step by step</h3>
+  <ol class="gs-steps" start="0">
+    <li><strong>Convert intensities to amplitudes.</strong> Compute \(A=\sqrt{I_s}\) and \(B=\sqrt{I_f}\).</li>
+    <li><strong>Initialize the spatial field.</strong> Assign a random phase \(\phi_0\) to the measured spatial amplitude: \(u_0=A\exp(i\phi_0)\).</li>
+    <li><strong>Transform to the Fourier domain.</strong> Compute \(v_k=\mathcal F u_k\).</li>
+    <li><strong>Impose the Fourier amplitude.</strong> Keep the phase of \(v_k\) and replace its amplitude with \(B\): \(w_k=B\exp(i\arg v_k)\).</li>
+    <li><strong>Transform back to the spatial domain.</strong> Compute \(q_k=\mathcal F^{-1}w_k\).</li>
+    <li><strong>Impose the spatial amplitude and check the update.</strong> Set \(u_{k+1}=A\exp(i\arg q_k)\). Check how much the estimate has changed. If further iterations are needed, return to <strong>Step 2</strong> with \(u_{k+1}\).</li>
+  </ol>
+  <p><strong>The random phase is assigned only once, in Step 1.</strong> Subsequent iterations retain the updated phase rather than drawing a new random phase.</p>
+
+  <h3>Objective and stopping criterion</h3>
+  <p>A useful measure of agreement with the Fourier observation is the normalized amplitude objective</p>
+  <div class="formula">\[
+    J(u_k)=\frac{1}{2}\frac{\|\,|\mathcal F u_k|-B\,\|_2^2}{\|B\|_2^2}.
+  \]</div>
+  <p>It is evaluated <em>before</em> replacing the Fourier amplitude. The change between spatial estimates can be checked using</p>
+  <div class="formula">\[
+    \delta_k=\frac{\|u_{k+1}-u_k\|_2}{\|A\|_2}.
+  \]</div>
+  <p>A small \(\delta_k\) means that the estimate has stabilized. Check the amplitude mismatch as well: stabilization can occur while a measurement constraint is still poorly satisfied. A maximum iteration count provides a further stopping condition.</p>
+</section>
+
+<section aria-labelledby="implementation">
+  <h2 id="implementation">Implementation details</h2>
+
+  <h3>Python reference implementation</h3>
+  <p>The code in this article is written in <strong>Python</strong>. It uses <strong>NumPy</strong> for arrays and FFTs and <strong>Matplotlib</strong> for the figures. It runs on a CPU; neither C nor CUDA is required for this first example. The notebook contains the implementation directly and can run in Google Colab without importing a repository package.</p>
+  <p>The initial phase is drawn uniformly from \([-\pi,\pi)\). The random generator is initialized with a fixed seed so that the example can be reproduced.</p>
+
+  <h3>FFT normalization, array ordering and FFTSHIFT</h3>
+  <p>The forward FFT, <code>np.fft.fft2</code>, is unscaled. The inverse, <code>np.fft.ifft2</code>, includes the factor <code>1 / (nx * ny)</code>. Arrays have shape <code>(ny, nx)</code>, with x along columns and y along rows. The reference calculations use double precision.</p>
+  <p><strong>FFTSHIFT is not used in the iterative loop.</strong> NumPy stores the zero-frequency component at index <code>[0, 0]</code>. Both the Fourier amplitude data and the current transformed field use that same native ordering. <code>np.fft.fftshift</code> can move the zero-frequency component to the centre for a spectrum plot; <code>np.fft.ifftshift</code> reverses that rearrangement. If a centred measured spectrum is supplied, convert it to native ordering before passing it to the solver.</p>
+
+  <h3>Implementing the amplitude projection</h3>
+  <p>For a nonzero complex sample, the projection is \(P_A(z)=A z/|z|\). At zero, the phase is undefined: this implementation chooses phase zero and returns \(A\). If the target amplitude is also zero, the result is zero. The division is performed only where the current magnitude is nonzero.</p>
+  <pre><code>def project(field, amplitude):
+    magnitude = np.abs(field)
+    direction = np.ones_like(field, dtype=np.complex128)
+    np.divide(field, magnitude, out=direction, where=magnitude &gt; 0)
+    return amplitude * direction</code></pre>
+  <p>This handles zero samples without changing the exact amplitude projection into division by <code>abs(field) + epsilon</code>.</p>
+  <p>With the measured amplitudes already computed, the core iteration is:</p>
+  <pre><code>v = np.fft.fft2(u)
 w = project(v, amplitude_fourier)
 q = np.fft.ifft2(w)
-u = project(q, amplitude_space)</code></pre>
-<p>Only two FFTs and two pointwise projections are needed. This makes the example useful both mathematically and computationally: the same steps can later be expressed using CUDA libraries and small GPU kernels. The complete projection, synthetic data and plotting code are in the standalone script and notebook attached to this article.</p>
-<h2>An experiment you can reproduce</h2>
-<p>Install NumPy and Matplotlib, then run <code>gs_numpy.py --iterations 100 --output results</code>. The default problem has 128 rows and 128 columns. The notebook contains the implementation directly, so it can also run on a CPU Colab runtime without a repository checkout. Change dimensions or iteration count only after running the original configuration once.</p>
-<p>The initial random phase is real. This matters: if φ has an imaginary component, exp(iφ) changes the amplitude as well as the phase. We use a local random generator, avoiding changes to global random state. For cross-language comparisons we save the initial complex field itself; an identical seed in MATLAB, NumPy and a GPU generator does not produce identical samples.</p>
-<p>The function returns the final spatial field and the residual history. Its Fourier counterpart is obtained by transforming that returned field. The Fourier field immediately after its own amplitude projection is an intermediate iterate; it is generally different from the transform of the final spatial field. Names should identify both the plane and the stage of the algorithm.</p>
-<h2>What counts as evidence of recovery?</h2>
-<p>Displaying the recovered spatial magnitude after imposing A will reproduce A by construction. It cannot validate the recovered phase. Instead, evaluate the Fourier amplitude mismatch <strong>before</strong> its projection, and the spatial amplitude mismatch after propagation back but <strong>before</strong> imposing A. Divide each norm by the corresponding measured amplitude norm.</p>
-<p>The sample figure shows these two preprojection residuals. The spatial and Fourier errors need not be identical, and a finite number of iterations may leave significant mismatch. A small change between consecutive errors can mean stagnation. It should not be labelled convergence unless the residual itself meets the chosen accuracy criterion.</p>
-<p>With synthetic data we can also compare complex fields. First align the arbitrary global phase using the phase of the complex inner product with the reference. Then inspect the remaining error, interpreting any other ambiguity allowed by the measurement model. A low measurement residual and exact recovery of a particular generating field are distinct statements.</p>
-<h2>Three experiments before moving to the GPU</h2>
-<p>First, rerun with different saved initial fields and compare residual curves. Second, repeat on an odd rectangular grid to expose hidden shape assumptions. Third, perturb the measured intensities and observe how an exact-projection solver behaves with inconsistent observations. Keep the clean compatible-data case as the numerical reference.</p>
-<p>The next article replaces the Fourier-plane mapping with finite-distance Fresnel propagation. Later articles keep the same explicit numerical contract while moving the computation to PyCUDA, cuFFT and Thrust. A separate phase-only example preserves the flat-spectrum synthesis application of the original code; it should not be used interchangeably with this compatible-data retrieval test.</p>
-<h2>Reproduce the figure</h2>
-<p><code>python gs_numpy.py --iterations 100 --output results</code> writes a convergence plot, arrays and metrics. The downloadable repository includes the measured CPU example output. No GPU speedup is inferred from this experiment.</p><figure><img src="assets/fft/convergence.png" alt="Preprojection amplitude residuals in the two-plane NumPy example."><figcaption>Preprojection amplitude residuals in the two-plane NumPy example.</figcaption></figure><h2>Code and further reading</h2><p>Example directory: <code>examples/inverse-problems/gerchberg-saxton/01-numpy</code>.</p><p>Next: <a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></p></main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
+updated = project(q, amplitude_space)
+relative_change = np.linalg.norm(updated - u) / np.linalg.norm(amplitude_space)
+u = updated</code></pre>
+
+  <h3>Running the example</h3>
+  <p>Install NumPy and Matplotlib, then run:</p>
+  <pre><code>python -m pip install -r requirements.txt
+python gs_numpy.py --iterations 100 --output results</code></pre>
+  <p>The default example uses a 128 × 128 grid. A synthetic complex field supplies the spatial and Fourier intensities and the true phase used for comparison in the figure. The solver receives the measured amplitudes and the initial estimate; the true phase is used only to assess the reconstruction.</p>
+  <p>The default run performs the specified number of iterations. Add <code>--change-tolerance 1e-8</code> to stop when the spatial update is small; that exit is reported as <code>small_update</code>. Alternatively, <code>--tolerance 1e-6</code> checks both normalized amplitude residuals before their projections. These two criteria answer different questions.</p>
+
+  <h3>Amplitude, true phase, reconstructed phase and objective</h3>
+  <figure class="gs-results-figure">
+    <a href="assets/fft/convergence.png" target="_blank" rel="noopener" aria-label="Open the four-panel Gerchberg-Saxton figure at full resolution">
+      <img src="assets/fft/convergence.png" width="2160" height="1800" loading="lazy" alt="Four panels show spatial amplitude, true spatial phase, reconstructed phase with its global offset aligned, and the Fourier amplitude objective over 100 iterations.">
+    </a>
+    <figcaption>Top left: spatial amplitude. Top right: true phase. Bottom left: reconstructed phase after aligning its global phase offset. Bottom right: \(J(u_k)\), evaluated before the Fourier amplitude projection. Both phase maps use the same colour scale. Click the figure to open the full-resolution image.</figcaption>
+  </figure>
+  <p>An overall phase offset does not change either measured intensity. For the visual comparison, the reconstructed field is therefore aligned with the reference using the phase of their complex inner product. This removes only that global offset.</p>
+  <p>The plotting code writes the four-panel figure as <code>convergence.png</code> and <code>convergence.svg</code>, and the objective values as <code>objective.csv</code>. The iterate labelled \(k=0\) is the initial estimate before the first Fourier projection.</p>
+
+  <h3>Reading the result</h3>
+  <p>The spatial amplitude is imposed at the end of each iteration, so agreement with that amplitude alone does not assess the recovered phase. Read the reconstructed phase alongside the objective. To inspect the spatial constraint, evaluate its mismatch after the inverse transform and before imposing the spatial amplitude.</p>
+  <p>The returned field is the final spatial estimate. Its Fourier counterpart is <code>np.fft.fft2(field)</code>; the Fourier field immediately after its own amplitude projection is an intermediate iterate.</p>
+
+  <h3>Further experiments</h3>
+  <p>Repeat the calculation with another initial phase, change the iteration count, or use an odd rectangular grid. Then add noise to the intensities and compare the objective curves. For comparisons across languages or devices, save the input arrays and initial field rather than relying on equal random seeds.</p>
+  <p>The next article replaces the Fourier-plane mapping with finite-distance Fresnel propagation. Example directory: <code>examples/inverse-problems/gerchberg-saxton/01-numpy</code>.</p>
+  <p>Next: <a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></p>
+</section>
+</main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>

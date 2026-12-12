@@ -1,18 +1,19 @@
-ARTICLES AND DOCUMENTS UPDATE
+FIRST GERCHBERG-SAXTON ARTICLE UPDATE
 
-Copy the ten HTML files in this update into the root of your local site repository,
-replacing files with the same names. No changes to styles.css, assets,
-notebooks, or repository downloads are needed.
+Copy the HTML file and the assets, notebooks and downloads folders into the root
+of your local SITE repository, retaining their directory structure. Replace files
+with matching names. Commit and Push origin in GitHub Desktop.
 
-Articles now has one FFT technical-series card. Topic inventory lists only the
-eight existing FFT articles, with title/tag search, a tag selector and clickable
-tags. The old topic cards have been removed. The eight post pages also show
-their tags, linked back to a filtered inventory.
+The update includes the revised post, large four-panel figure, executable notebook
+and current downloadable repository archive. It does not replace Articles,
+Documents or the FFT series landing page.
 
-Typography and comments use the Documents styling and its existing Utterances
-configuration. Discussions remain separate because Utterances uses pathname.
-The gap below the Documents comment heading has been reduced, including the
-old bottom padding that contributed to the large gap.
+The separate FFT_GS_reference_update.zip updates the corresponding files in the
+ALGORITHMS repository. Apply that package there if you want its code and tutorial
+source to match the site download.
 
-After copying, review Changes in GitHub Desktop, commit, and Push origin.
-The live GitHub repository has not been changed by this update.
+VISIT COUNTER
+A persistent counter can be implemented with an analytics service such as
+GoatCounter. No counter is activated in this package: a real account/site endpoint
+and its public-counter setting are required. No fabricated zero or browser-only
+local counter has been added.
