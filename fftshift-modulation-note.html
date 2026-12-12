@@ -8,14 +8,20 @@
     }
     .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
     .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
-  </style></head><body><header class="site-header">
+  </style>
+<link rel="stylesheet" href="assets/post-visits.css?v=1">
+<script defer src="assets/post-visits.js?v=1"></script>
+</head><body><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>FFTSHIFT and modulation for even and odd sizes</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=FFTSHIFT">FFTSHIFT</a><a href="articles.html?tag=Modulation">Modulation</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>Displaying a centred spectrum is common in Fourier optics. It can obscure an important distinction: FFTSHIFT is an array permutation, while modulation is multiplication by a complex phase factor. They become equivalent in a specific identity involving the FFT.</p>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>FFTSHIFT and modulation for even and odd sizes</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=FFTSHIFT">FFTSHIFT</a><a href="articles.html?tag=Modulation">Modulation</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav>
+<p class="post-visits" data-post-visits role="status" aria-live="polite">
+  <span>Visits:</span> <span data-post-visits-value>—</span>
+</p><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>Displaying a centred spectrum is common in Fourier optics. It can obscure an important distinction: FFTSHIFT is an array permutation, while modulation is multiplication by a complex phase factor. They become equivalent in a specific identity involving the FFT.</p>
 <h2>State the identity before optimizing it</h2>
 <p>For a length-N sequence and the usual negative-exponent forward DFT, multiplying the input by exp(2π i k n/N) shifts the spectrum by k bins. FFTSHIFT rolls by floor(N/2), so choose that value of k. The standalone script tests the identity against NumPy for lengths 8, 9, 16 and 17.</p>
 <p>For even N, k=N/2 and the phase factor reduces to (-1)^n. This is the familiar alternating-sign or checkerboard method. For odd N, floor(N/2) differs from N/2; the general complex modulation is required. Reusing the even-grid sign rule gives a different result.</p>

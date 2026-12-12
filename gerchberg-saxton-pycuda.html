@@ -8,14 +8,20 @@
     }
     .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
     .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
-  </style></head><body><header class="site-header">
+  </style>
+<link rel="stylesheet" href="assets/post-visits.css?v=1">
+<script defer src="assets/post-visits.js?v=1"></script>
+</head><body><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton on the GPU with PyCUDA</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=PyCUDA">PyCUDA</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=GPU">GPU</a><a href="articles.html?tag=Python">Python</a></nav><p class="fft-status">Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download self-contained notebook</a></div><p>The GPU version should solve the same numerical problem as the CPU version. Replacing array operations while also changing initialisation, precision and the measured amplitudes makes the comparison ambiguous. We begin instead with saved input arrays and a single GS iteration.</p>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton on the GPU with PyCUDA</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=PyCUDA">PyCUDA</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=GPU">GPU</a><a href="articles.html?tag=Python">Python</a></nav>
+<p class="post-visits" data-post-visits role="status" aria-live="polite">
+  <span>Visits:</span> <span data-post-visits-value>—</span>
+</p><p class="fft-status">Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download self-contained notebook</a></div><p>The GPU version should solve the same numerical problem as the CPU version. Replacing array operations while also changing initialisation, precision and the measured amplitudes makes the comparison ambiguous. We begin instead with saved input arrays and a single GS iteration.</p>
 <h2>Separate CUDA access from the FFT</h2>
 <p>PyCUDA manages device arrays and compiles CUDA kernels. In this example <code>skcuda.fft</code> is the adapter to cuFFT. The local script has no imports from other repository examples. It loads a fixture containing spatial amplitude, Fourier amplitude and an initial complex field, then allocates persistent device arrays and creates the FFT plan.</p>
 <p>The GPU requires a compatible NVIDIA driver, CUDA toolkit and Python packages. The notebook checks the runtime before installation. Some Colab runtimes require a PyCUDA build; a universal one-command installation is not assumed. The CPU examples remain usable without any CUDA dependency.</p>

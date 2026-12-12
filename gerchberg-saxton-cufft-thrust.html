@@ -8,14 +8,20 @@
     }
     .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
     .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
-  </style></head><body><header class="site-header">
+  </style>
+<link rel="stylesheet" href="assets/post-visits.css?v=1">
+<script defer src="assets/post-visits.js?v=1"></script>
+</head><body><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=cuFFT">cuFFT</a><a href="articles.html?tag=Thrust">Thrust</a><a href="articles.html?tag=GPU">GPU</a></nav><p class="fft-status">Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>CUDA C++ does not require writing a custom FFT. The original supplied CUDA program already combined cuFFT with Thrust. The useful next step is to make that combination explicit, robust and comparable with the CPU reference.</p>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=cuFFT">cuFFT</a><a href="articles.html?tag=Thrust">Thrust</a><a href="articles.html?tag=GPU">GPU</a></nav>
+<p class="post-visits" data-post-visits role="status" aria-live="polite">
+  <span>Visits:</span> <span data-post-visits-value>—</span>
+</p><p class="fft-status">Implementation guide. GPU sources await execution on the target CUDA system; no measured GPU speedup is claimed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div><p>CUDA C++ does not require writing a custom FFT. The original supplied CUDA program already combined cuFFT with Thrust. The useful next step is to make that combination explicit, robust and comparable with the CPU reference.</p>
 <h2>One source, two executables</h2>
 <p>The example builds <code>gs_cufft_thrust</code> and <code>gs_cufft_kernels</code> from the same source. A compile-time switch selects how amplitude projection and inverse scaling are expressed. The FFTs, arrays, initial field and iteration order remain identical. This isolates an implementation choice without turning it into a comparison between different algorithms.</p>
 <p>The executable receives a fixture directory, row count, column count, iteration count and output directory. It checks input sizes and values, then creates the CUDA resources. Each output contains a complex spatial field in the same row-major binary format and a JSON record of timing and final residuals.</p>

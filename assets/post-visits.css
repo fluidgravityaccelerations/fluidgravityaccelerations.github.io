@@ -1,0 +1,17 @@
+/* Per-post visit count; uses the site typography and palette. */
+.post-visits {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0.35rem 0 1rem;
+  color: var(--muted, #a4b4c8);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.post-visits [data-post-visits-value] {
+  color: #ffe13b;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.post-visits[hidden] { display: none; }

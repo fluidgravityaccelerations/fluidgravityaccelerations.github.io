@@ -21,14 +21,20 @@
     }
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
     .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
-  </style></head><body class="gs-phase-page"><header class="site-header">
+  </style>
+<link rel="stylesheet" href="assets/post-visits.css?v=1">
+<script defer src="assets/post-visits.js?v=1"></script>
+</head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton: from two amplitudes to a complex field</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton: from two amplitudes to a complex field</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav>
+<p class="post-visits" data-post-visits role="status" aria-live="polite">
+  <span>Visits:</span> <span data-post-visits-value>—</span>
+</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div>
 <section aria-labelledby="introduction">
   <h2 id="introduction">Introduction</h2>
   <p>An intensity image gives the squared magnitude of a complex field. It does not give its phase. If we measure intensity in a spatial plane and in its Fourier plane, we can ask for a field that agrees with both observations.</p>
