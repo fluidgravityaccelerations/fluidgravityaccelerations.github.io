@@ -1,22 +1,37 @@
-AGGIORNAMENTO DEL POST FRESNEL — 13 dicembre 2026
+AGGIORNAMENTO ARTICOLI — 14 dicembre 2026
 
+SITO
 Copiare il contenuto di questo archivio nella radice del repository del sito,
-mantenendo le cartelle e sostituendo i file con lo stesso percorso. Poi usare
-GitHub Desktop per commit e push. Questo pacchetto non pubblica direttamente.
+mantenendo le cartelle e sostituendo i file omonimi; poi commit e push con
+GitHub Desktop. Questo pacchetto non pubblica direttamente.
 
-Contenuto:
-- gerchberg-saxton-fresnel.html: introduzione, teoria e dettagli implementativi;
-  stile del primo post, link iniziale al precedente, tag e contatore visite.
-- assets/fft/fresnel-reconstruction-*.png: nuova figura 2x2 con nome univoco,
-  per evitare di riutilizzare la vecchia immagine memorizzata dal browser.
-- notebooks/02-fresnel-gs.ipynb: notebook autonomo aggiornato ed eseguito.
-- downloads/fft-based-algorithms.zip: repository completo aggiornato, inclusi
-  codice Python/MATLAB, articolo Markdown, test e risultati riproducibili.
+Contiene:
+- primo post GS: nuovo colore per riferimenti, citazioni e navigazione finale;
+- post Fresnel: piani z1/z2 espliciti, padding chiarito, false soluzioni,
+  citazioni ordinate e tutte richiamate, fonte storica MATLAB citata;
+- cinque note di programmazione concise: PyCUDA, cuFFT/Thrust, benchmark,
+  ottimizzazione e FFTSHIFT; senza bibliografie, con contatore visite;
+- assets/article-navigation.css: stile condiviso azzurro per riferimenti e
+  riquadro del prossimo articolo;
+- contatore GoatCounter condiviso e figure gia presenti, senza cambiare gli URL
+  dei post o i percorsi usati per il conteggio;
+- notebook Fresnel e download del repository completo aggiornati.
 
-Il sito deve gia contenere styles.css, fft-series.css e i file condivisi
-assets/post-visits.css e assets/post-visits.js del precedente aggiornamento.
-La pagina precedente e gli altri post non sono sostituiti da questo pacchetto.
+Il sito gia esistente fornisce styles.css, fft-series.css, immagini del logo,
+pagine di navigazione e gli altri post. Il post multi-plane mantiene il suo
+contenuto teorico e non e riscritto come nota di programmazione.
 
-Il codice Python e stato eseguito; 20 controlli numerici superati. MATLAB non
-eseguito. Rendering completo del sito e caricamento MathJax da verificare dopo
-la pubblicazione; figura generata ispezionata.
+CODICE
+Il file downloads/fft-based-algorithms.zip contiene l'intero repository v0.1.4.
+Il caso Fresnel mantiene solo Python. Se si sovrascrivono i file in una copia
+locale preesistente del repository del codice, eliminare anche il vecchio file:
+examples/inverse-problems/gerchberg-saxton/02-fresnel/gs_fresnel.m
+La sovrascrittura da ZIP non elimina automaticamente i file non piu presenti.
+La fonte storica e documentata in PROVENANCE.md; nessun originale MATLAB e
+ridistribuito. Per il sito non occorre eliminare alcun file.
+
+VERIFICHE
+20 controlli numerici superati. Controllati riferimenti, collegamenti, file
+locali e markup dei contatori. Codice Python e celle computazionali del notebook
+invariati rispetto alla versione eseguita. Verifica visiva nel browser e
+funzionamento del servizio GoatCounter dal sito pubblicato non eseguiti qui.

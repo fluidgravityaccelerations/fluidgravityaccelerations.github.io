@@ -1,0 +1,35 @@
+/* Shared end-of-article navigation and reference styling. */
+.fft-article { --article-accent: #8bd5ef; }
+.fft-article .gs-next-article {
+  margin-top: 2.4rem; padding: 1rem 1.2rem;
+  border-left: 3px solid var(--article-accent);
+  border-radius: 0 10px 10px 0; background: rgba(139,213,239,.07);
+}
+.fft-article .gs-next-article p { margin: .35rem 0; }
+.fft-article .gs-next-article strong,
+.fft-article .gs-next-article a { color: var(--article-accent); }
+.fft-article .gs-next-article a { text-decoration: underline; text-underline-offset: .2em; }
+.fft-article .gs-references {
+  margin: 1.2rem 0; padding: 1.1rem 1.2rem 1.1rem 2.4rem;
+  border-left: 3px solid var(--article-accent);
+  border-radius: 0 10px 10px 0; background: rgba(139,213,239,.05);
+  color: #b7d2df;
+}
+.fft-article .gs-references li + li { margin-top: .9rem; }
+.fft-article .gs-references li::marker,
+.fft-article .gs-references a,
+.fft-article a[href^="#ref-"] { color: var(--article-accent); }
+.fft-article .gs-next-article a:hover,
+.fft-article .gs-references a:hover,
+.fft-article a[href^="#ref-"]:hover { color: #c3efff; }
+.fft-article .gs-next-article a:focus-visible,
+.fft-article .gs-references a:focus-visible,
+.fft-article a[href^="#ref-"]:focus-visible { outline: 2px solid var(--article-accent); outline-offset: 3px; }
+.fft-article .program-diff { width:100%; border-collapse: collapse; margin:1.2rem 0; }
+.fft-article .program-diff th, .fft-article .program-diff td {
+ text-align:left; vertical-align:top; border-bottom:1px solid rgba(139,213,239,.22); padding:.65rem .55rem;
+}
+.fft-article .program-diff th { color: var(--article-accent); }
+@media (max-width:540px) { .fft-article .program-diff { font-size:.88rem; } }
+
+.gs-phase-page .fft-article .gs-reference-title { color: var(--article-accent); }

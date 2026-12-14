@@ -21,8 +21,9 @@
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
     .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
   </style>
-<link rel="stylesheet" href="assets/post-visits.css?v=1">
-<script defer src="assets/post-visits.js?v=1"></script>
+<link rel="stylesheet" href="assets/post-visits.css?v=2">
+<script defer src="assets/post-visits.js?v=2"></script>
+<link rel="stylesheet" href="assets/article-navigation.css?v=2">
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -37,7 +38,7 @@
 <section aria-labelledby="introduction">
   <h2 id="introduction">Introduction</h2>
   <p>The <a href="gerchberg-saxton-phase-retrieval.html">first GS example</a> alternates between a spatial field and its Fourier transform. In this article, the two intensity measurements are taken in parallel planes connected by finite-distance Fresnel propagation. The operator connecting the fields changes, while the Gerchberg–Saxton algorithm remains almost identical.</p>
-  <p>The aim is to recover the phase in the first measurement plane from the intensities recorded in both planes. No Fourier-plane measurement is required. Iterative recovery from defocused intensity images is used in wavefront and phase imaging; experimental applications include X-ray imaging <a href="#ref-3">[3]</a>.</p>
+  <p>The aim is to recover the phase of a field from its measured intensity and the intensity of the same field after Fresnel propagation. No Fourier-plane measurement is required. Earlier work extends intensity-based phase recovery beyond an image/Fourier pair <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>; defocus-series applications include experimental X-ray imaging <a href="#ref-3">[3]</a>. Here we implement the two-plane GS algorithm.</p>
 </section>
 
 <section aria-labelledby="alternating-projections">
@@ -49,7 +50,7 @@
     I_2(x,y)=|\mathcal P_d u_\star(x,y)|^2.
   \]</div>
   <p>Here \(\mathcal P_d\) propagates a field from the first plane to the second. The data are <strong>both intensity images</strong>, \(I_1\) and \(I_2\), together with the known measurement geometry and wavelength. Neither complex field is measured. We seek an estimate \(u\) satisfying both relations.</p>
-  <p>The first measurement plane is the reference plane for this reconstruction. If the detectors are at positions \(z_1\) and \(z_2\), their separation is \(d=z_2-z_1\). Recovering the field in another plane would require an additional propagation from this reference plane.</p>
+  <p>The intensity \(I_1=|u_\star|^2\) is measured in the plane at \(z=z_1\), where we want to reconstruct the phase of \(u_\star\). The intensity \(I_2=|\mathcal P_d u_\star|^2\) is measured in the plane at \(z=z_2\), after Fresnel propagation over \(d=z_2-z_1>0\). The estimate \(u\) always denotes the field in the first plane.</p>
 
   <h3>Fresnel propagation</h3>
   <p>For a monochromatic paraxial field of wavelength \(\lambda\), propagation is implemented by a Fourier transform, a multiplication, and an inverse Fourier transform:</p>
@@ -75,8 +76,9 @@
 
 <section aria-labelledby="implementation">
   <h2 id="implementation">Implementation details</h2>
-  <h3>Python and MATLAB implementations</h3>
-  <p>The example directory is <code>examples/inverse-problems/gerchberg-saxton/02-fresnel</code>. It contains a <strong>Python</strong> implementation using NumPy and Matplotlib, and a <strong>MATLAB</strong> implementation. Both run on a CPU and implement the same algorithm. The Python version is the executable reference used for this article and its notebook; MATLAB is an alternative for readers working in that environment. Two separate reference algorithms are not needed.</p>
+  <h3>Python implementation and source credit</h3>
+  <p>The example directory is <code>examples/inverse-problems/gerchberg-saxton/02-fresnel</code>. The implementation used throughout this article and its notebook is <strong>Python</strong>, with NumPy for arrays and FFTs and Matplotlib for plots. It runs on a CPU.</p>
+  <p>The historical MATLAB examples supplied for this project credit Laura Waller and Gautam Gunjala (July 2014). The laboratory's <em>Open Source PhaseGUI</em> resource is cited in <a href="#ref-4">[4]</a>. We retain that attribution and provide one Python implementation here.</p>
   <p>A small adaptation of the first GS code is sufficient: replace the mapping between the measurement planes with Fresnel propagation. The complete examples are kept in this directory so that they can be read and run independently.</p>
   <ul>
     <li><code>transfer</code> builds the multiplier \(H_d\) for the chosen grid, wavelength and distance.</li>
@@ -85,13 +87,12 @@
     <li><code>solve</code> receives the two amplitudes, multiplier and initial field, and returns the reconstructed field and error history. It does not receive the true field.</li>
     <li><code>synthetic</code> generates the test intensities from a known field; <code>demo</code> runs this synthetic experiment. The true field is retained only for evaluating and plotting the result.</li>
   </ul>
-  <p>In MATLAB, <code>[u, history, truth] = gs_fresnel(...)</code> prepares the synthetic data and runs the same sequence, using local <code>propagate</code> and <code>project</code> functions. Here <code>u</code> is the reconstructed field in plane 1, <code>history</code> contains the two amplitude errors, and <code>truth</code> is the synthetic reference field. The MATLAB source is supplied for local execution; it has not been executed in this update.</p>
-
   <h3>Sampling, units and FFTSHIFT</h3>
   <p>The defaults are wavelength 632.8 nm, pixel spacing 8 μm in both directions, and a 96 × 128 grid. Command-line lengths are in <strong>metres</strong>. Pixel spacing enters the sampled frequency coordinates: along x the frequency spacing is \(1/(n_x\Delta)\), and along y it is \(1/(n_y\Delta)\). These coordinates determine the values of \(H_d\).</p>
-  <p>Python constructs the frequency axes with <code>np.fft.fftfreq(nx, pixel_size)</code> and <code>np.fft.fftfreq(ny, pixel_size)</code>. MATLAB builds the same order with <code>ifftshift(-floor(n/2):ceil(n/2)-1)/(n*pixel_size)</code>, separately for each axis. Arrays have shape <code>(ny, nx)</code>, with x along columns.</p>
+  <p>The code constructs the frequency axes with <code>np.fft.fftfreq(nx, pixel_size)</code> and <code>np.fft.fftfreq(ny, pixel_size)</code>. Each axis uses its own length, so rectangular grids have the correct frequency spacing in both directions. Arrays have shape <code>(ny, nx)</code>, with x along columns.</p>
   <p><strong>FFTSHIFT is not used in the iterative loop.</strong> The multiplier follows the native FFT order, with zero frequency at the first array element. Forward FFTs are unscaled and inverse FFTs include <code>1 / (nx * ny)</code>. Calculations use double precision. The constant factor \(\exp(i2\pi d/\lambda)\) is omitted because it changes only the overall phase, leaving both intensities unchanged.</p>
-  <p>The FFT treats the sampled image as repeating beyond its edges. For a physical measurement, choose a field of view large enough to contain the propagated field; padding adds extra samples around the image to reduce interaction between these repeated copies. The present example uses the same sampling in both planes and includes no detector cropping. Its synthetic measurements are generated with exactly the same discrete propagator used in reconstruction.</p>
+  <p>The FFT represents the image as a periodically repeated tile. If the field spreads beyond the right edge during propagation, this numerical model can make it reappear at the left edge, and similarly for the other edges. This is a consequence of the finite FFT grid.</p>
+  <p><strong>Padding</strong> means embedding the field in a larger array, leaving a surrounding margin (usually zeros for an isolated field). With the same pixel spacing, the larger array represents a wider physical area and gives the field more room to spread before reaching an edge. Padding does not add measured data: if a detector has missed part of the propagated field, adding zeros cannot recover it. In this example we simulate both complete arrays with the same propagator and pixel spacing, and assume every simulated sample is measured. We do not add padding or discard edge samples.</p>
 
   <h3>The core iteration and the error curves</h3>
   <pre><code>v = propagate(u, h)
@@ -103,18 +104,13 @@ u = project(q, amplitude_plane1)</code></pre>
     r_{1,k}=\frac{\|\,|q_k|-A_1\,\|_2}{\|A_1\|_2},\qquad
     r_{2,k}=\frac{\|\,|\mathcal P_d u_k|-A_2\,\|_2}{\|A_2\|_2}.
   \]</div>
-  <p>Each curve measures agreement with one measured amplitude. Measuring immediately after replacing that amplitude would give zero by construction. A decrease in these errors does not by itself establish that the exact phase has been recovered; the synthetic example also permits a direct visual comparison.</p>
+  <p>Each curve measures agreement with one measured amplitude. Measuring immediately after replacing that amplitude would give zero by construction. A decrease in these errors does not by itself establish that the exact phase has been recovered, because of the problem of false solutions: the iterations can settle at an incorrect phase with small, nonzero amplitude errors. Moreover, intensity-only measurements may admit different compatible fields. The synthetic example also permits a direct visual comparison with the known phase.</p>
 
   <h3>Running and reproducing the reconstruction</h3>
   <p>From the example directory, install the dependencies and reproduce the figure:</p>
   <pre><code>python -m pip install -r requirements.txt
 python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 1500 --output results/reconstruction</code></pre>
   <p>This run uses noiseless measurements, a plane separation of <strong>80 mm</strong>, and a <strong>zero initial phase</strong>. The true phase is not used to initialize the solver. These settings provide a readable reconstruction for the smooth test field; random initialization and shorter distances are explored below. Running the script without options retains the original demonstration settings: random phase, 2 mm and 100 iterations.</p>
-  <p>The equivalent MATLAB call is:</p>
-  <pre><code>[u, history, truth] = gs_fresnel(96,128,1500, ...
-    'distance',0.08,'initial_phase','zero');</code></pre>
-  <p>With zero initialization and no noise, both versions use the same initial field. For random initialization or noisy data, their random generators need not produce identical arrays from an identical seed.</p>
-
   <h3>Amplitude, amplitude errors and reconstructed phase</h3>
   <figure class="gs-results-figure">
     <a href="assets/fft/fresnel-reconstruction-01401ae638a7.png" target="_blank" rel="noopener" aria-label="Open the four-panel Fresnel reconstruction at full resolution"><img src="assets/fft/fresnel-reconstruction-01401ae638a7.png" width="1329" height="1100" loading="lazy" alt="Top left: plane-1 amplitude. Top right: the two amplitude errors. Bottom left: true phase. Bottom right: reconstructed phase in plane 1."></a>
@@ -145,13 +141,13 @@ python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 1500 --ou
 </section>
 
 <section aria-labelledby="references">
-  <h2 id="references">References and applications</h2>
+  <h2 id="references" class="gs-reference-title">References and applications</h2>
   <ol class="gs-references">
-    <li id="ref-1">V. Yu. Ivanov, V. P. Sivokon and M. A. Vorontsov, <a href="https://doi.org/10.1364/JOSAA.9.001515">“Phase retrieval from a set of intensity measurements: theory and experiment,”</a> <em>Journal of the Optical Society of America A</em> <strong>9</strong>, 1515–1524 (1992). Iterative reconstruction from intensity measurements in several planes, with theoretical and experimental results.</li>
-    <li id="ref-2">D. Misell, R. Burge and A. Greenaway, <a href="https://doi.org/10.1038/247401b0">“Alternative to Holography for Determining Phase from Image Intensity Measurements in Optics,”</a> <em>Nature</em> <strong>247</strong>, 401–402 (1974). An early optical application of phase recovery from image intensities.</li>
+    <li id="ref-1">D. Misell, R. Burge and A. Greenaway, <a href="https://doi.org/10.1038/247401b0">“Alternative to Holography for Determining Phase from Image Intensity Measurements in Optics,”</a> <em>Nature</em> <strong>247</strong>, 401–402 (1974). An early optical application of phase recovery from image intensities.</li>
+    <li id="ref-2">V. Yu. Ivanov, V. P. Sivokon and M. A. Vorontsov, <a href="https://doi.org/10.1364/JOSAA.9.001515">“Phase retrieval from a set of intensity measurements: theory and experiment,”</a> <em>Journal of the Optical Society of America A</em> <strong>9</strong>, 1515–1524 (1992). Iterative reconstruction from intensity measurements in several planes, with theoretical and experimental results.</li>
     <li id="ref-3">L. J. Allen and M. P. Oxley, <a href="https://doi.org/10.1016/S0030-4018(01)01556-5">“Phase retrieval from series of images obtained by defocus variation,”</a> <em>Optics Communications</em> <strong>199</strong>, 65–75 (2001). Includes an iterative free-space propagation approach, noise comparisons and experimental X-ray images.</li>
+    <li id="ref-4">G. Gunjala and L. Waller, <a href="https://www.laurawaller.com/opensource/">“Open Source PhaseGUI,”</a> UC Berkeley (2014), listed under “Phase from defocus GUI” on the Computational Imaging Lab open-source page. Source credit for the historical MATLAB phase-retrieval material supplied with this project.</li>
   </ol>
-  <p>References <a href="#ref-1">[1]</a> and <a href="#ref-2">[2]</a> provide background on extending intensity-based phase recovery beyond an image/Fourier pair; <a href="#ref-3">[3]</a> discusses defocus-series reconstruction and applications. The code here is a compact two-plane teaching example, rather than a reproduction of every method in those papers.</p>
 </section>
 <nav class="gs-next-article" aria-label="Next article">
   <p><strong>Next article</strong></p>

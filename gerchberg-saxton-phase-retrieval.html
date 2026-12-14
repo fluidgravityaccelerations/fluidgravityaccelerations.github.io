@@ -21,8 +21,9 @@
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
     .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
   </style>
-<link rel="stylesheet" href="assets/post-visits.css?v=1">
-<script defer src="assets/post-visits.js?v=1"></script>
+<link rel="stylesheet" href="assets/post-visits.css?v=2">
+<script defer src="assets/post-visits.js?v=2"></script>
+<link rel="stylesheet" href="assets/article-navigation.css?v=2">
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -149,7 +150,7 @@ python gs_numpy.py --iterations 100 --output results</code></pre>
   </ul>
   <p>In the last run, independent Gaussian noise is added to the two intensities before taking their square roots. Its standard deviation is 2% of the RMS of each clean intensity. Negative noisy values are clipped to zero. The noise seed is fixed independently of the initial-phase seed, so changing <code>--seed</code leaves the noisy data unchanged. Noisy measurements can leave a nonzero amplitude error.</p>
 
-  <h3>References and applications</h3>
+  <h3 class="gs-reference-title">References and applications</h3>
   <ol class="gs-references">
     <li id="ref-1">R. W. Gerchberg and W. O. Saxton, “A practical algorithm for the determination of phase from image and diffraction plane pictures,” <em>Optik</em> <strong>35</strong>(2), 237–246 (1972). The original two-intensity phase-retrieval algorithm.</li>
     <li id="ref-2">J. R. Fienup, <a href="https://doi.org/10.1364/AO.21.002758">“Phase retrieval algorithms: a comparison,”</a> <em>Applied Optics</em> <strong>21</strong>(15), 2758–2769 (1982). Analysis of GS and related iterative algorithms; discusses electron microscopy and wavefront sensing. <a href="https://sites.rochester.edu/fienup/wp-content/uploads/2019/07/AO82_PRComparison.pdf">Author-hosted PDF</a>.</li>
