@@ -1,18 +1,22 @@
-REFINED FIRST GERCHBERG-SAXTON ARTICLE
+AGGIORNAMENTO DEL POST FRESNEL — 13 dicembre 2026
 
-Copy the HTML file and the contents of assets, notebooks and downloads into the
-root of the SITE repository, preserving folders and replacing matching files.
-Do not delete existing assets. Commit and Push origin in GitHub Desktop.
+Copiare il contenuto di questo archivio nella radice del repository del sito,
+mantenendo le cartelle e sostituendo i file con lo stesso percorso. Poi usare
+GitHub Desktop per commit e push. Questo pacchetto non pubblica direttamente.
 
-The article and notebook now use the relative amplitude error checked by
---tolerance; the plotting-only squared objective was removed. The figure is
-contained within the text column and ordered amplitude/error/true/reconstructed.
-The experiment commands include reproducible initialization and intensity noise.
-The page includes three references, including electron-microscopy application.
+Contenuto:
+- gerchberg-saxton-fresnel.html: introduzione, teoria e dettagli implementativi;
+  stile del primo post, link iniziale al precedente, tag e contatore visite.
+- assets/fft/fresnel-reconstruction-*.png: nuova figura 2x2 con nome univoco,
+  per evitare di riutilizzare la vecchia immagine memorizzata dal browser.
+- notebooks/02-fresnel-gs.ipynb: notebook autonomo aggiornato ed eseguito.
+- downloads/fft-based-algorithms.zip: repository completo aggiornato, inclusi
+  codice Python/MATLAB, articolo Markdown, test e risultati riproducibili.
 
-The existing GoatCounter HTML hooks are preserved. No post-visits.js or
-post-visits.css file is replaced, so the separate counter fix remains intact.
+Il sito deve gia contenere styles.css, fft-series.css e i file condivisi
+assets/post-visits.css e assets/post-visits.js del precedente aggiornamento.
+La pagina precedente e gli altri post non sono sostituiti da questo pacchetto.
 
-The separate FFT_GS_reference_refined.zip updates the corresponding files in
-the ALGORITHMS repository. The website download already includes those changes.
-An old objective.csv from an earlier version is no longer used and can be removed.
+Il codice Python e stato eseguito; 20 controlli numerici superati. MATLAB non
+eseguito. Rendering completo del sito e caricamento MathJax da verificare dopo
+la pubblicazione; figura generata ispezionata.
