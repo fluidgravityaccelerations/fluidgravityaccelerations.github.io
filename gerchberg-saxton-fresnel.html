@@ -21,9 +21,10 @@
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
     .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
   </style>
-<link rel="stylesheet" href="assets/post-visits.css?v=2">
-<script defer src="assets/post-visits.js?v=2"></script>
+<link rel="stylesheet" href="assets/post-visits-v3.css">
+<script defer src="assets/post-visits-v3.js"></script>
 <link rel="stylesheet" href="assets/article-navigation.css?v=2">
+<script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path": "/gerchberg-saxton-fresnel.html", "no_events": true}' async src="https://gc.zgo.at/count.js"></script>
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -31,14 +32,15 @@
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>From the Fourier plane to Fresnel propagation</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=Fresnel%20propagation">Fresnel propagation</a><a href="articles.html?tag=Python">Python</a><a href="articles.html?tag=MATLAB">MATLAB</a></nav>
-<p class="post-visits" data-post-visits role="status" aria-live="polite">
-  <span>Visits:</span> <span data-post-visits-value>—</span>
-</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/02-fresnel-gs.ipynb" download>Download self-contained notebook</a></div>
+  </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>From the Fourier plane to Fresnel propagation</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Fresnel">Fresnel</a><a href="articles.html?tag=Wave%20propagation">Wave propagation</a><a href="articles.html?tag=Python">Python</a></nav>
+<p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-fresnel.html" role="status" aria-live="polite">
+<span>Visits:</span><span data-post-visits-value hidden></span>
+<a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-fresnel.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-fresnel.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-fresnel.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/02-fresnel-gs.ipynb" download>Download self-contained notebook</a></div>
 <section aria-labelledby="introduction">
   <h2 id="introduction">Introduction</h2>
   <p>The <a href="gerchberg-saxton-phase-retrieval.html">first GS example</a> alternates between a spatial field and its Fourier transform. In this article, the two intensity measurements are taken in parallel planes connected by finite-distance Fresnel propagation. The operator connecting the fields changes, while the Gerchberg–Saxton algorithm remains almost identical.</p>
-  <p>The aim is to recover the phase of a field from its measured intensity and the intensity of the same field after Fresnel propagation. No Fourier-plane measurement is required. Earlier work extends intensity-based phase recovery beyond an image/Fourier pair <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>; defocus-series applications include experimental X-ray imaging <a href="#ref-3">[3]</a>. Here we implement the two-plane GS algorithm.</p>
+  <p>The aim is to recover the phase of a field from its measured intensity and the intensity of the same field after Fresnel propagation. The algorithm follows Misell’s extension of Gerchberg–Saxton to intensity measurements in differently defocused planes <a href="#ref-1">[1]</a>, within the broader family of intensity-based reconstruction methods <a href="#ref-2">[2]</a>. Defocus-series applications include experimental X-ray imaging <a href="#ref-3">[3]</a>.</p>
 </section>
 
 <section aria-labelledby="alternating-projections">
@@ -143,7 +145,7 @@ python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 1500 --ou
 <section aria-labelledby="references">
   <h2 id="references" class="gs-reference-title">References and applications</h2>
   <ol class="gs-references">
-    <li id="ref-1">D. Misell, R. Burge and A. Greenaway, <a href="https://doi.org/10.1038/247401b0">“Alternative to Holography for Determining Phase from Image Intensity Measurements in Optics,”</a> <em>Nature</em> <strong>247</strong>, 401–402 (1974). An early optical application of phase recovery from image intensities.</li>
+    <li id="ref-1">D. L. Misell, <a href="https://doi.org/10.1088/0022-3727/6/1/102">“A method for the solution of the phase problem in electron microscopy,”</a> <em>Journal of Physics D: Applied Physics</em> <strong>6</strong>, L6–L9 (1973). Extends iterative phase retrieval to micrographs recorded at different defocus values; the two-plane procedure is commonly called the Misell algorithm.</li>
     <li id="ref-2">V. Yu. Ivanov, V. P. Sivokon and M. A. Vorontsov, <a href="https://doi.org/10.1364/JOSAA.9.001515">“Phase retrieval from a set of intensity measurements: theory and experiment,”</a> <em>Journal of the Optical Society of America A</em> <strong>9</strong>, 1515–1524 (1992). Iterative reconstruction from intensity measurements in several planes, with theoretical and experimental results.</li>
     <li id="ref-3">L. J. Allen and M. P. Oxley, <a href="https://doi.org/10.1016/S0030-4018(01)01556-5">“Phase retrieval from series of images obtained by defocus variation,”</a> <em>Optics Communications</em> <strong>199</strong>, 65–75 (2001). Includes an iterative free-space propagation approach, noise comparisons and experimental X-ray images.</li>
     <li id="ref-4">G. Gunjala and L. Waller, <a href="https://www.laurawaller.com/opensource/">“Open Source PhaseGUI,”</a> UC Berkeley (2014), listed under “Phase from defocus GUI” on the Computational Imaging Lab open-source page. Source credit for the historical MATLAB phase-retrieval material supplied with this project.</li>
@@ -154,4 +156,4 @@ python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 1500 --ou
   <p><a href="gerchberg-saxton-pycuda.html">Gerchberg–Saxton on the GPU with PyCUDA</a> returns to the Fourier-plane model and studies its GPU implementation.</p>
 </nav>
 
-</main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
+</main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

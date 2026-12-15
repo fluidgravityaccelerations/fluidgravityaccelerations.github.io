@@ -1,0 +1,6 @@
+.post-visits { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:.4rem 0 1rem; color:var(--muted,#a4b4c8); font:inherit; font-size:.88rem; }
+.post-visits [data-post-visits-value] { color:#ffe13b; font-weight:600; font-variant-numeric:tabular-nums; }
+.fft-article .post-visits [data-count-badge] { width:150px; height:45px; border-radius:0; vertical-align:middle; }
+.post-visits [data-count-note] { font-size:.8rem; color:#8bd5ef; }
+.post-visits [hidden], .post-visits[hidden] { display:none !important; }
+.counter-details { overflow-wrap:anywhere; }

@@ -21,9 +21,10 @@
     .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
     .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
   </style>
-<link rel="stylesheet" href="assets/post-visits.css?v=2">
-<script defer src="assets/post-visits.js?v=2"></script>
+<link rel="stylesheet" href="assets/post-visits-v3.css">
+<script defer src="assets/post-visits-v3.js"></script>
 <link rel="stylesheet" href="assets/article-navigation.css?v=2">
+<script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path": "/gerchberg-saxton-phase-retrieval.html", "no_events": true}' async src="https://gc.zgo.at/count.js"></script>
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
@@ -32,9 +33,10 @@
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton: from two amplitudes to a complex field</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav>
-<p class="post-visits" data-post-visits role="status" aria-live="polite">
-  <span>Visits:</span> <span data-post-visits-value>—</span>
-</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div>
+<p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-phase-retrieval.html" role="status" aria-live="polite">
+<span>Visits:</span><span data-post-visits-value hidden></span>
+<a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-phase-retrieval.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-phase-retrieval.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-phase-retrieval.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/01-numpy-gs.ipynb" download>Download self-contained notebook</a></div>
 <section aria-labelledby="introduction">
   <h2 id="introduction">Introduction</h2>
   <p>An intensity image gives the squared magnitude of a complex field. It does not give its phase. If we measure intensity in a spatial plane and in its Fourier plane, we can ask for a field that agrees with both observations.</p>
@@ -161,4 +163,4 @@ python gs_numpy.py --iterations 100 --output results</code></pre>
   <p><strong>Next article</strong></p>
   <p><a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a> introduces the separate case of intensity measurements in planes at a finite propagation distance.</p>
 </nav>
-</main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
+</main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiple measurement planes and sequential GS updates | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><meta name="keywords" content="FFT, Gerchberg-Saxton, Phase retrieval, Fresnel, Multi-plane, Python"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiple measurement planes and sequential GS updates | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><meta name="keywords" content="FFT, Gerchberg-Saxton, Phase retrieval, NumPy, Python"><style>
     .fft-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
     .fft-article .article-tags a {
       border:1px solid rgba(255,225,59,.3); border-radius:999px;
@@ -8,10 +8,24 @@
     }
     .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
     .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
+  </style><style>
+    .gs-phase-page .fft-article h2 { color: #ffe13b; }
+    .gs-phase-page .fft-article h3 { margin-top: 1.8rem; line-height: 1.35; }
+    .gs-phase-page .gs-steps { padding-left: 1.6rem; }
+    .gs-phase-page .gs-steps li + li { margin-top: 0.9rem; }
+    .gs-phase-page .formula { overflow-x: auto; padding: 0.5rem 0; }
+    .gs-phase-page .gs-results-figure {
+      width: 100%; max-width: 100%;
+      margin: 1.5rem 0;
+    }
+    .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
+    .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
   </style>
-<link rel="stylesheet" href="assets/post-visits.css?v=1">
-<script defer src="assets/post-visits.js?v=1"></script>
-</head><body><header class="site-header">
+<link rel="stylesheet" href="assets/post-visits-v3.css">
+<script defer src="assets/post-visits-v3.js"></script>
+<link rel="stylesheet" href="assets/article-navigation.css?v=2">
+<script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path": "/gerchberg-saxton-multiplane.html", "no_events": true}' async src="https://gc.zgo.at/count.js"></script>
+</head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
@@ -19,20 +33,43 @@
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Multiple measurement planes and sequential GS updates</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=Fresnel">Fresnel</a><a href="articles.html?tag=Multi-plane">Multi-plane</a><a href="articles.html?tag=Python">Python</a></nav>
-<p class="post-visits" data-post-visits role="status" aria-live="polite">
-  <span>Visits:</span> <span data-post-visits-value>—</span>
-</p><p class="fft-status">CPU code and numerical checks executed.</p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/06-multiplane-gs.ipynb" download>Download self-contained notebook</a></div><p>More than two intensity measurements can constrain a reconstruction, but they also require a precise update rule. “Multi-plane Gerchberg–Saxton” is not a complete algorithm description: sequential projections and simultaneous estimates followed by aggregation are different methods.</p>
-<h2>The sequential variant supplied here</h2>
-<p>Represent the estimate in a central plane. For each measurement distance z, propagate that central estimate to the measurement plane, impose the measured amplitude, and propagate the modified field back. Continue to the next distance using the updated central field. A full pass over all measurements is one sweep.</p>
-<p>The example uses three planes at -2 mm, zero and +2 mm. Their amplitudes come from a common synthetic field using the same periodic paraxial Fresnel operator. No physical measurement is passed around as a complex propagated field. Each observation is a real intensity, and its amplitude is obtained through a square root.</p>
-<h2>Avoid arithmetic averages of wrapped angles</h2>
-<p>An angle near +π and an angle near -π represent nearly the same direction. Their arithmetic average is near zero, which is the opposite direction. This is why a plain mean of phase arrays is not a valid general phase-combination rule.</p>
-<p>If an aggregation method is desired, define whether it averages unit phasors or complex field estimates, how it weights observations, and how it treats a vanishing resultant. Those choices specify a new algorithm variant. The supplied implementation avoids that ambiguity by using sequential projections and states that choice explicitly.</p>
-<h2>Distances and dimensions</h2>
-<p>Distances are relative to the represented central plane. If a measurement stack stores absolute coordinates, subtract the central coordinate before building its transfer functions. Keep the plane axis separate from rows and columns. A vector of distances passed into a function written for one distance is not automatically a valid stack implementation.</p>
-<p>The current example constructs one transfer function per plane. This is a readable first version with no hidden broadcasting or cross-example imports. Its inverse operator is the conjugate transfer function under the adopted lossless periodic model.</p>
-<h2>Residuals on a common estimate</h2>
-<p>During a sweep each projection sees a different updated field. To compare all measurements fairly, the example computes residuals after the sweep by propagating the same final central field to every plane. It writes one error column per measurement. This diagnostic costs extra transforms and is included in this educational example, rather than being mistaken for a diagnostics-free performance loop.</p>
-<h2>When batching is legitimate</h2>
-<p>The post-sweep predictions are independent and can be evaluated with batched transforms. Sequential constraint updates depend on the result of earlier updates; replacing them with parallel updates would change the method. A simultaneous batched variant is a useful future experiment, provided it has its own mathematical definition and reference comparison.</p>
-<p>Run <code>python gs_multiplane.py --iterations 100 --output results</code>. Inspect the three residual curves, repeat with another initialization and change the plane spacing. Additional measurements do not provide a universal guarantee of uniqueness or convergence, but this explicit formulation makes the computation reproducible and ready for later GPU experiments.</p><figure><img src="assets/fft/multiplane.png" alt="Three residuals evaluated on a common end-of-sweep field."><figcaption>Three residuals evaluated on a common end-of-sweep field.</figcaption></figure><h2>Code and further reading</h2><p>Example directory: <code>examples/inverse-problems/gerchberg-saxton/06-multiplane</code>.</p><p>Previous: <a href="gerchberg-saxton-optimization.html">Optimizing GS projections without changing the problem</a></p><p>Next: <a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></p></main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
+<p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-multiplane.html" role="status" aria-live="polite">
+<span>Visits:</span><span data-post-visits-value hidden></span>
+<a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-multiplane.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/06-multiplane-gs.ipynb" download>Download self-contained notebook</a></div>
+<section aria-labelledby="introduction"><h2 id="introduction">Introduction</h2>
+<p>The <a href="gerchberg-saxton-fresnel.html">two-plane Fresnel example</a> reconstructs a phase by imposing two measured amplitudes in turn. Here we use three intensity measurements. The unknown remains one complex field, represented in the central measurement plane.</p>
+<p>We process the measurements <strong>one after another</strong>. Each measurement modifies the current estimate, and the next measurement starts from that updated estimate. We do not calculate several independent reconstructed phases and then average them.</p></section>
+<section aria-labelledby="theory"><h2 id="theory">Theory: one estimate, three measurements</h2>
+<p>Take the central plane as \(z=0\), and place the other two planes at \(-d\) and \(+d\), with \(d=2\,\mathrm{mm}\) in this example. If \(u_\star\) is the unknown field in the central plane, the measured intensities are</p>
+<div class="formula">\[I_-=|\mathcal P_{-d}u_\star|^2,\qquad I_0=|u_\star|^2,\qquad I_+=|\mathcal P_du_\star|^2.\]</div>
+<p>Use their square roots as the three target amplitudes. The propagator \(\mathcal P_z\) is the Fresnel operator defined in the preceding article.</p>
+<h3>One complete iteration</h3>
+<p>Start with an estimate \(u\) in the central plane. One pass through all measurements, called a <em>sweep</em>, consists of:</p>
+<ol class="gs-steps"><li><strong>Use the plane at −d.</strong> Propagate \(u\) backwards by \(d\), replace its amplitude with \(\sqrt{I_-}\), and propagate the modified field forwards to the central plane. Keep this updated central estimate.</li>
+<li><strong>Use the central plane.</strong> Replace the amplitude of the current central estimate with \(\sqrt{I_0}\), retaining its phase. No propagation distance is involved.</li>
+<li><strong>Use the plane at +d.</strong> Propagate the updated estimate forwards by \(d\), replace its amplitude with \(\sqrt{I_+}\), and propagate back to the central plane.</li></ol>
+<p>Repeat the sweep using its final central estimate. The order in this implementation is always −d, 0, +d. Processing later measurements can disturb agreement with earlier measurements; we therefore repeat the sequence rather than expecting one pass to satisfy all three at once.</p>
+<p>All updates act on the complex field. No phase-averaging step is used or needed in this algorithm.</p></section>
+<section aria-labelledby="implementation"><h2 id="implementation">Implementation details</h2>
+<p>The CPU implementation is <code>06-multiplane/gs_multiplane.py</code>, written in Python with NumPy and Matplotlib. It generates a synthetic true field, calculates the three intensities, and starts reconstruction from the central amplitude with a random phase. The true phase is used only to assess the result.</p>
+<h3>Representing the three planes</h3>
+<p><code>distances = [-2e-3, 0, 2e-3]</code> stores propagation distances from the central plane in metres. <code>hs[j]</code> stores the Fresnel multiplier for distance <code>distances[j]</code>, and <code>amplitudes[j]</code> stores the measured amplitude at that plane. Each amplitude image has shape <code>(ny, nx)</code>; the plane number is a separate list index.</p>
+<p>For one distance, <code>prop(field, h)</code> applies <code>ifft2(fft2(field) * h)</code>. Passing <code>np.conj(h)</code> instead of <code>h</code> reverses the propagation. At distance zero, <code>h</code> is an array of ones, so propagation leaves the field unchanged apart from roundoff.</p>
+<pre><code>for h, measured_amplitude in zip(hs, amplitudes):
+    predicted = prop(u, h)
+    constrained = project(predicted, measured_amplitude)
+    u = prop(constrained, np.conj(h))</code></pre>
+<p>The assignment to <code>u</code> occurs inside the loop: the next plane receives the updated field. Computing all three updates from an unchanged starting field and combining their results would be a different algorithm. This example keeps the sequential rule above.</p>
+<h3>What the three error curves measure</h3>
+<p>At the end of each sweep, take its final central field and predict all three measured amplitudes from that same field. For each plane, record the normalized difference between predicted and measured amplitudes:</p>
+<div class="formula">\[r_j=\frac{\|\,|\mathcal P_{z_j}u|-\sqrt{I_j}\,\|_2}{\|\sqrt{I_j}\|_2}.\]</div>
+<p>This produces one curve per measurement. It answers a concrete question: <em>how well does the current central estimate explain every observation?</em> Measuring each error immediately after imposing its own amplitude would instead give zero by construction.</p>
+<p>These checks require three extra forward predictions per sweep. They are included to explain the reconstruction and are part of this script's execution time. The final +d error is near roundoff because that is the last constraint imposed; errors at the earlier planes can remain larger.</p>
+<h3>Run and experiment</h3>
+<p>From <code>examples/inverse-problems/gerchberg-saxton/06-multiplane</code>:</p>
+<pre><code>python -m pip install -r requirements.txt
+python gs_multiplane.py --iterations 100 --output results
+python gs_multiplane.py --iterations 500 --output results/longer</code></pre>
+<p>The output contains <code>multiplane.npz</code> with the true and reconstructed central fields and three error columns, plus <code>multiplane.png</code> with the three curves. The notebook embeds the same code. More measurements add constraints, but do not guarantee recovery of the true phase or convergence to a unique solution.</p></section>
+<nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
