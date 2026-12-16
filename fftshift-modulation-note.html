@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/fftshift-modulation-note.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Ffftshift-modulation-note.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Ffftshift-modulation-note.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Ffftshift-modulation-note.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Ffftshift-modulation-note.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/08-fftshift.ipynb" download>Download notebook</a></div>
 <p>The <a href="gerchberg-saxton-phase-retrieval.html">NumPy GS reference</a> uses native FFT ordering. This short programming example checks when modulation of the input is equivalent to <code>fftshift</code> of its spectrum.</p>
 <h2>The implementation difference</h2>
 <pre><code>k = n // 2
@@ -45,8 +45,6 @@ modulated = np.fft.fft(u * np.exp(2j * np.pi * k * np.arange(n) / n))
 error = np.max(np.abs(shifted - modulated))</code></pre>
 <p>For even lengths, the modulation reduces to alternating signs. For odd lengths, use the full complex exponential: a simple alternating-sign pattern implements a different frequency shift. In two dimensions, construct the modulation independently for the row and column lengths.</p>
 <h2>Run the check</h2>
-<p>From <code>examples/inverse-problems/gerchberg-saxton/08-fftshift</code>:</p>
-<pre><code>python fftshift_note.py</code></pre>
-<p>The script checks lengths 8, 9, 16 and 17 and prints the maximum absolute difference. In double precision, the differences should be close to numerical roundoff.</p>
-<h2>Connection to the reference code</h2>
+<p>Run the downloaded notebook. The main cell checks lengths 8, 9, 16 and 17; the extra cell checks 31, 32, 63 and 64:</p><pre><code>for n in (31,32,63,64):
+    print(n, shift_error(n))</code></pre><p>The printed value is the maximum absolute difference and should be close to numerical roundoff.</p><h2>Connection to the reference code</h2>
 <p>No change to the GS loop is needed. Measured amplitudes and FFT outputs must use the same ordering. Use <code>fftshift</code> to centre a spectrum for display, and <code>ifftshift</code> to convert centred input data back to native order before reconstruction. This example tests an identity; it does not propose shifting arrays at every iteration.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Technical series</strong></p><p><a href="fft-based-algorithms.html">Back to FFT-based Algorithms</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

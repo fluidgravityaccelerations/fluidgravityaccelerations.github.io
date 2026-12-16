@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-fresnel.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-fresnel.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-fresnel.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-fresnel.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/02-fresnel-gs.ipynb" download>Download self-contained notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-fresnel.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/02-fresnel-gs.ipynb" download>Download notebook</a></div>
 <section aria-labelledby="introduction">
   <h2 id="introduction">Introduction</h2>
   <p>The <a href="gerchberg-saxton-phase-retrieval.html">first GS example</a> alternates between a spatial field and its Fourier transform. In this article, the two intensity measurements are taken in parallel planes connected by finite-distance Fresnel propagation. The operator connecting the fields changes, while the Gerchberg–Saxton algorithm remains almost identical.</p>
@@ -79,18 +79,12 @@
 <section aria-labelledby="implementation">
   <h2 id="implementation">Implementation details</h2>
   <h3>Python implementation and source credit</h3>
-  <p>The example directory is <code>examples/inverse-problems/gerchberg-saxton/02-fresnel</code>. The implementation used throughout this article and its notebook is <strong>Python</strong>, with NumPy for arrays and FFTs and Matplotlib for plots. It runs on a CPU.</p>
+  <p>The downloadable notebook contains the complete Python implementation. It uses NumPy and Matplotlib and runs on a CPU.</p>
   <p>The historical MATLAB examples supplied for this project credit Laura Waller and Gautam Gunjala (July 2014). The laboratory's <em>Open Source PhaseGUI</em> resource is cited in <a href="#ref-4">[4]</a>. We retain that attribution and provide one Python implementation here.</p>
-  <p>A small adaptation of the first GS code is sufficient: replace the mapping between the measurement planes with Fresnel propagation. The complete examples are kept in this directory so that they can be read and run independently.</p>
-  <ul>
-    <li><code>transfer</code> builds the multiplier \(H_d\) for the chosen grid, wavelength and distance.</li>
-    <li><code>propagate</code> applies one forward FFT, multiplies by \(H_d\), then applies one inverse FFT.</li>
-    <li><code>project</code> imposes a target amplitude. At a zero-valued complex sample it chooses phase zero, as in the first article.</li>
-    <li><code>solve</code> receives the two amplitudes, multiplier and initial field, and returns the reconstructed field and error history. It does not receive the true field.</li>
-    <li><code>synthetic</code> generates the test intensities from a known field; <code>demo</code> runs this synthetic experiment. The true field is retained only for evaluating and plotting the result.</li>
-  </ul>
+  <p>A small adaptation of the first GS code is sufficient: replace the mapping between the measurement planes with Fresnel propagation. The notebook contains all the functions it needs and can be run independently.</p>
+  <p><code>propagation_multiplier</code> constructs the Fresnel multiplier; <code>propagate</code> applies it; <code>project</code> imposes a measured amplitude. The <code>experiment</code> function generates the test intensities, initializes the estimate and performs the alternating updates. The true field is used only for assessment and plotting.</p>
   <h3>Sampling, units and FFTSHIFT</h3>
-  <p>The defaults are wavelength 632.8 nm, pixel spacing 8 μm in both directions, and a 96 × 128 grid. Command-line lengths are in <strong>metres</strong>. Pixel spacing enters the sampled frequency coordinates: along x the frequency spacing is \(1/(n_x\Delta)\), and along y it is \(1/(n_y\Delta)\). These coordinates determine the values of \(H_d\).</p>
+  <p>The defaults are wavelength 632.8 nm, pixel spacing 8 μm in both directions, and a 96 × 128 grid. Distances and pixel spacing are supplied in <strong>metres</strong>. Pixel spacing enters the sampled frequency coordinates: along x the frequency spacing is \(1/(n_x\Delta)\), and along y it is \(1/(n_y\Delta)\). These coordinates determine the values of \(H_d\).</p>
   <p>The code constructs the frequency axes with <code>np.fft.fftfreq(nx, pixel_size)</code> and <code>np.fft.fftfreq(ny, pixel_size)</code>. Each axis uses its own length, so rectangular grids have the correct frequency spacing in both directions. Arrays have shape <code>(ny, nx)</code>, with x along columns.</p>
   <p><strong>FFTSHIFT is not used in the iterative loop.</strong> The multiplier follows the native FFT order, with zero frequency at the first array element. Forward FFTs are unscaled and inverse FFTs include <code>1 / (nx * ny)</code>. Calculations use double precision. The constant factor \(\exp(i2\pi d/\lambda)\) is omitted because it changes only the overall phase, leaving both intensities unchanged.</p>
   <p>The FFT represents the image as a periodically repeated tile. If the field spreads beyond the right edge during propagation, this numerical model can make it reappear at the left edge, and similarly for the other edges. This is a consequence of the finite FFT grid.</p>
@@ -109,33 +103,32 @@ u = project(q, amplitude_plane1)</code></pre>
   <p>Each curve measures agreement with one measured amplitude. Measuring immediately after replacing that amplitude would give zero by construction. A decrease in these errors does not by itself establish that the exact phase has been recovered, because of the problem of false solutions: the iterations can settle at an incorrect phase with small, nonzero amplitude errors. Moreover, intensity-only measurements may admit different compatible fields. The synthetic example also permits a direct visual comparison with the known phase.</p>
 
   <h3>Running and reproducing the reconstruction</h3>
-  <p>From the example directory, install the dependencies and reproduce the figure:</p>
-  <pre><code>python -m pip install -r requirements.txt
-python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 1500 --output results/reconstruction</code></pre>
-  <p>This run uses noiseless measurements, a plane separation of <strong>80 mm</strong>, and a <strong>zero initial phase</strong>. The true phase is not used to initialize the solver. These settings provide a readable reconstruction for the smooth test field; random initialization and shorter distances are explored below. Running the script without options retains the original demonstration settings: random phase, 2 mm and 100 iterations.</p>
+  <p>Download the notebook and run its cells in order. The main reconstruction is:</p>
+  <pre><code>truth, field, history = experiment()
+show_result(truth, field, history, "fresnel", all_errors=True)</code></pre>
+  <p>This uses noiseless measurements, a separation of 80 mm, zero initial phase and 1500 iterations. The true phase is not supplied to the solver.</p>
   <h3>Amplitude, amplitude errors and reconstructed phase</h3>
   <figure class="gs-results-figure">
-    <a href="assets/fft/fresnel-reconstruction-01401ae638a7.png" target="_blank" rel="noopener" aria-label="Open the four-panel Fresnel reconstruction at full resolution"><img src="assets/fft/fresnel-reconstruction-01401ae638a7.png" width="1329" height="1100" loading="lazy" alt="Top left: plane-1 amplitude. Top right: the two amplitude errors. Bottom left: true phase. Bottom right: reconstructed phase in plane 1."></a>
+    <a href="assets/fft/notebook-8083317883aa.png" target="_blank" rel="noopener" aria-label="Open the four-panel Fresnel reconstruction at full resolution"><img src="assets/fft/notebook-8083317883aa.png" width="1351" height="1106" loading="lazy" alt="Top left: plane-1 amplitude. Top right: the two amplitude errors. Bottom left: true phase. Bottom right: reconstructed phase in plane 1."></a>
     <figcaption>Top left: amplitude in plane 1. Top right: relative amplitude errors in the two measurement planes. Bottom left: exact phase. Bottom right: reconstructed phase. The phase maps share the same colour scale. Settings: 96 × 128 samples, wavelength 632.8 nm, pixel spacing 8 μm, separation 80 mm, zero initial phase, 1500 iterations and no noise.</figcaption>
   </figure>
-  <p>The final amplitude errors are approximately \(2.65\times10^{-5}\) in both planes. The Python script saves the complex fields, measured amplitudes, initial estimate and run parameters in <code>fresnel.npz</code>; the error curves in <code>amplitude_errors.csv</code>; and the four-panel figure in PNG and SVG formats.</p>
-
+  <p>The final amplitude errors are approximately \(2.65\times10^{-5}\) in both planes. The main example saves the four-panel figure as <code>fresnel.png</code> and <code>fresnel.svg</code>. The complex fields and error history remain directly accessible as notebook variables.</p>
   <h3>Further experiments with the same Fresnel model</h3>
   <ul class="gs-experiments">
     <li><strong>Allow fewer iterations.</strong> Compare the phase and the error curves with the figure above:
-      <pre><code>python gs_fresnel.py --initial-phase zero --distance 0.08 --iterations 100 --output results/short</code></pre>
+      <pre><code>truth, field, history = experiment(iterations=100)</code></pre>
     </li>
     <li><strong>Change only the plane separation.</strong> Keep the same grid and initialization:
-      <pre><code>python gs_fresnel.py --initial-phase zero --distance 0.002 --iterations 1500 --output results/near</code></pre>
+      <pre><code>truth, field, history = experiment(distance=0.002)</code></pre>
     </li>
     <li><strong>Use a random initial phase.</strong> Repeat with another seed to explore sensitivity to initialization:
-      <pre><code>python gs_fresnel.py --initial-phase random --seed 21 --distance 0.08 --iterations 1500 --output results/random21</code></pre>
+      <pre><code>truth, field, history = experiment(random_phase=True, seed=21)</code></pre>
     </li>
     <li><strong>Add noise to both intensity measurements.</strong>
-      <pre><code>python gs_fresnel.py --initial-phase zero --distance 0.08 --noise-relative 0.02 --iterations 1500 --output results/noise02</code></pre>
+      <pre><code>truth, field, history = experiment(noise=0.02)</code></pre>
     </li>
     <li><strong>Use an odd rectangular grid.</strong> This changes the sampled experiment as well as the array dimensions:
-      <pre><code>python gs_fresnel.py --ny 95 --nx 127 --initial-phase zero --distance 0.08 --iterations 1500 --output results/rectangle</code></pre>
+      <pre><code>truth, field, history = experiment(shape=(95, 127))</code></pre>
     </li>
   </ul>
   <p>Noise is independent Gaussian noise added to each intensity before taking its square root, with standard deviation equal to 2% of that clean intensity's RMS. Negative values are clipped to zero. The noise seed is separate from the initialization seed. Noisy amplitudes may not be exactly compatible with a single field.</p>

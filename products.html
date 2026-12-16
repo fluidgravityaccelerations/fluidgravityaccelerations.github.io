@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Products | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><meta name="keywords" content="FFT, Gerchberg-Saxton, Phase retrieval, NumPy, Python"><style>
+    .fft-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .fft-article .article-tags a {
+      border:1px solid rgba(255,225,59,.3); border-radius:999px;
+      padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b;
+      font:inherit; font-size:.78rem; line-height:1.5; text-decoration:none;
+    }
+    .fft-article .article-tags a:hover { background:rgba(255,225,59,.18); }
+    .fft-article .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
+  </style><style>
+    .gs-phase-page .fft-article h2 { color: #ffe13b; }
+    .gs-phase-page .fft-article h3 { margin-top: 1.8rem; line-height: 1.35; }
+    .gs-phase-page .gs-steps { padding-left: 1.6rem; }
+    .gs-phase-page .gs-steps li + li { margin-top: 0.9rem; }
+    .gs-phase-page .formula { overflow-x: auto; padding: 0.5rem 0; }
+    .gs-phase-page .gs-results-figure {
+      width: 100%; max-width: 100%;
+      margin: 1.5rem 0;
+    }
+    .gs-phase-page .gs-results-figure img { display: block; width: 100%; height: auto; }
+    .gs-phase-page .gs-results-figure figcaption { color: var(--muted); line-height: 1.65; margin-top: 0.8rem; }
+  </style>
+<link rel="stylesheet" href="assets/post-visits-v3.css">
+
+<link rel="stylesheet" href="assets/article-navigation.css?v=2">
+
+</head><body class="gs-phase-page"><header class="site-header">
+    <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
+      <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
+      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header><main class="fft-article"><h1>Products</h1><h2>FFT Phase Lab</h2><p>A small installable laboratory for Fourier-plane phase retrieval. Generate a test problem, run NumPy or select an optional GPU implementation, and inspect numerical errors, timings and reconstructed phases.</p><div class="fft-actions"><a href="downloads/fluidgravity_phase_lab-0.1.0-py3-none-any.whl" download>Download Python package</a><a href="downloads/FFT_Phase_Lab_0_1_0_source.zip" download>Download source</a></div><p><strong>Local preview 0.1.0.</strong> NumPy execution is verified. PyCUDA and native CUDA/Thrust adapters are included for target-machine validation. This preview is not published on PyPI.</p><h3>Install and run</h3><p>Download the wheel above, then run these commands from its directory:</p><pre><code>python -m pip install fluidgravity_phase_lab-0.1.0-py3-none-any.whl
+phase-lab demo --backend numpy
+phase-lab compare --backends all
+phase-lab doctor</code></pre><p>The report includes available results and explicit messages for unavailable or failed backends. Optional GPU implementations require a configured NVIDIA/CUDA environment. NumPy uses complex128; GPU paths use complex64, so these timings must not be presented as matched-precision speedups.</p><h3>Results and experiments</h3><p>Each run writes <code>report.json</code>, the input arrays, reconstructed fields and a phase figure. For a noisy experiment:</p><pre><code>phase-lab demo --noise 0.02 --iterations 300 --output noisy-results</code></pre><p>The independent <a href="fft-based-algorithms.html">article notebooks</a> explain the algorithms and run without installing this product. Fresnel and multi-plane examples are currently teaching notebooks; this product preview implements the Fourier-plane model.</p><p><a href="software-use.html">Software use</a></p></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

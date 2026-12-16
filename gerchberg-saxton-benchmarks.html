@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,19 +36,11 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-benchmarks.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-benchmarks.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-benchmarks.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-benchmarks.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/05-gs-benchmarks.ipynb" download>Download self-contained notebook</a></div>
-<p>The programming task here is to compare the <a href="gerchberg-saxton-phase-retrieval.html">NumPy reference</a> with the GPU implementations using identical saved inputs. <code>benchmark.py</code> times a standalone NumPy loop; <code>compare.py</code> checks a saved output field.</p>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-benchmarks.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/05-gs-benchmarks.ipynb" download>Download notebook</a></div>
+<p>The programming task here is to compare the <a href="gerchberg-saxton-phase-retrieval.html">NumPy reference</a> with the GPU implementations using identical saved inputs. the notebook times the NumPy loop and reports its amplitude error; the installable product compares the available implementations.</p>
 <p>This page has two purposes: <strong>measure execution time</strong> for a fixed workload, and <strong>check numerical agreement</strong> between implementations. Comparing reconstructed images alone does not measure speed; a fast result alone does not establish that the same computation was performed.</p>
-<p>The downloadable notebook runs the CPU benchmark directly. If GPU output files are available, it also provides a cell to compare them with the same saved-input NumPy reference. It embeds its inputs and source code.</p><h2>Changes from the teaching script</h2>
-<ul><li>Load amplitudes and initial field from <code>fixture</code> instead of generating them independently for each backend.</li>
-<li>Time a fixed iteration count without per-iteration residual calculations.</li>
-<li>Warm up, repeat, and save raw times alongside environment information.</li>
-<li>Evaluate reconstruction errors outside the timed loop.</li></ul>
-<h2>Run the CPU benchmark</h2>
-<p>From <code>examples/inverse-problems/gerchberg-saxton/05-benchmark</code>:</p>
-<pre><code>python benchmark.py --fixture fixture --iterations 100 --warmup 5 --repeat 20 --output results
-python compare.py --fixture fixture --field results/field.bin --iterations 100 --max-relative-error 1e-5</code></pre>
-<p>For a GPU check, pass its <code>field.bin</code> to the same comparator with the matching fixture and iteration count. Start with one iteration and <code>--max-relative-error 1e-4</code>. The comparator reconstructs its own NumPy result from the saved input bytes and reports field errors and final amplitude residuals.</p>
-<h2>Read the timing scope correctly</h2>
+<p>The downloadable notebook runs the CPU benchmark directly. It contains all its data generation and source code.</p><h2>Run the notebook</h2><p>The notebook generates a problem, defines a fixed-iteration solver without in-loop diagnostics, warms it up and repeats the timed run:</p><pre><code>iterations = 100
+warmup = 3
+repeats = 10</code></pre><p>Change these values directly in the cells. The extra example compares 10 and 100 iterations. To compare NumPy and optional GPU backends using an installed command, use <a href="products.html">FFT Phase Lab</a>.</p><h2>Read the timing scope correctly</h2>
 <p>The tutorial solver calculates residuals at every iteration; this benchmark does not. Its loop time should therefore be compared with the GPU resident loop, also excluding diagnostics. Report setup and transfer times separately.</p>
 <p>NumPy uses <code>complex128</code>; the supplied GPU implementations use <code>complex64</code>. Label this precision difference before interpreting timings. The GPU executables report individual process runs; a repeated, warmed-up GPU campaign still needs to be run on the target machine. No measured GPU speedup is included.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-optimization.html">Projection kernels: temporary arrays and memory traffic</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
