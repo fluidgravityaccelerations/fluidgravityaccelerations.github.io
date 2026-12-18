@@ -14,81 +14,56 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
-      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header>
   <main>
     <section class="doc-hero section-shell">
       <div><p class="eyebrow">Numerical computing · FFT · phase retrieval</p><h1>FFT-Based Algorithms</h1>
-        <p class="hero-text">A compact, runnable collection centered on Gerchberg–Saxton phase retrieval. The same two problems are developed from a NumPy reference to GPU implementations.</p>
-        <div class="hero-actions"><a class="primary-button" href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/tree/main/fft" target="_blank" rel="noreferrer">Open GitHub repository</a></div>
+        <p class="hero-text">A six-notebook collection centered on Gerchberg–Saxton phase retrieval. Fourier and Fresnel problems are developed from Python/NumPy references to GPU implementations.</p>
+        <div class="hero-actions"><a class="primary-button" href="#notebooks">Explore notebooks</a></div>
       </div>
       <div class="doc-badge"><span>6 NOTEBOOKS</span><strong>Fourier<br/>Fresnel<br/>NumPy<br/>CUDA</strong></div>
     </section>
     <section class="section-shell">
       <div class="section-heading"><p class="eyebrow">Notebook collection</p><h2>Choose a problem and implementation</h2>
-        <p class="hero-text">Each notebook installs the shared helper package from the repository. GPU notebooks require a GPU runtime; the CUDA C++ versions also require the CUDA toolkit and cuFFT.</p>
+        <p class="hero-text">Each notebook sets up the shared helper package. GPU notebooks require a GPU runtime; the CUDA C++ versions also require the CUDA toolkit and cuFFT.</p>
       </div>
       <div class="learning-grid">
         <article class="learning-card">
           <span class="tag">NumPy reference</span>
           <h3>Gerchberg–Saxton · Fourier constraint</h3>
           <p>CPU implementation for the measured Fourier-plane magnitude.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/01_gerchberg_saxton_fourier_numpy.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/01_gerchberg_saxton_fourier_numpy.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/01_gerchberg_saxton_fourier_numpy.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/01_gerchberg_saxton_fourier_numpy.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
         <article class="learning-card">
           <span class="tag">PyCUDA + CuPy</span>
           <h3>Gerchberg–Saxton · Fourier constraint</h3>
           <p>PyCUDA projection kernels with CuPy FFT operations on the GPU.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/03_gerchberg_saxton_fourier_pycuda.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/03_gerchberg_saxton_fourier_pycuda.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/03_gerchberg_saxton_fourier_pycuda.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/03_gerchberg_saxton_fourier_pycuda.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
         <article class="learning-card">
           <span class="tag">CUDA C++ + cuFFT</span>
           <h3>Gerchberg–Saxton · Fourier constraint</h3>
           <p>CUDA kernels and cuFFT for the Fourier-plane problem.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/05_gerchberg_saxton_fourier_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/05_gerchberg_saxton_fourier_cuda_cufft.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/05_gerchberg_saxton_fourier_cuda_cufft.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/05_gerchberg_saxton_fourier_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
         <article class="learning-card">
           <span class="tag">NumPy reference</span>
           <h3>Gerchberg–Saxton · Fresnel propagation</h3>
           <p>CPU implementation with forward and backward Fresnel propagation.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/02_gerchberg_saxton_fresnel_numpy.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/02_gerchberg_saxton_fresnel_numpy.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/02_gerchberg_saxton_fresnel_numpy.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/02_gerchberg_saxton_fresnel_numpy.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
         <article class="learning-card">
           <span class="tag">PyCUDA + CuPy</span>
           <h3>Gerchberg–Saxton · Fresnel propagation</h3>
           <p>PyCUDA projection and propagation kernels with CuPy FFTs.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/04_gerchberg_saxton_fresnel_pycuda.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/04_gerchberg_saxton_fresnel_pycuda.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/04_gerchberg_saxton_fresnel_pycuda.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/04_gerchberg_saxton_fresnel_pycuda.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
         <article class="learning-card">
           <span class="tag">CUDA C++ + cuFFT</span>
           <h3>Gerchberg–Saxton · Fresnel propagation</h3>
           <p>CUDA kernels and cuFFT for the two-plane Fresnel problem.</p>
-          <div class="project-links notebook-links">
-            <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/06_gerchberg_saxton_fresnel_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Open in Colab</a>
-            <a href="https://raw.githubusercontent.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/main/fft/notebooks/06_gerchberg_saxton_fresnel_cuda_cufft.ipynb" download>Download notebook</a>
-            <a href="https://github.com/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/06_gerchberg_saxton_fresnel_cuda_cufft.ipynb" target="_blank" rel="noreferrer">View on GitHub</a>
-          </div>
+          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/06_gerchberg_saxton_fresnel_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
         </article>
       </div>
     </section>
