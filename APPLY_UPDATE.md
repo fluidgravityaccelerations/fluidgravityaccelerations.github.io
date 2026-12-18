@@ -1,11 +1,5 @@
-# Apply the FFT series update
+# Apply this site update
 
-Source snapshot: FluidGravityAccelerations_site_updated_v6.zip.
+Copy the files in this archive to the root of the `fluidgravityaccelerations.github.io` repository. The archive is a complete site source snapshot and contains all eight FFT articles and their notebooks. Keep the existing `.git` directory when updating a local clone.
 
-Add the eight article HTML files, fft-based-algorithms.html, fft-series.css,
-assets/fft/, notebooks/ and downloads/fft-based-algorithms.zip to the site.
-Merge the new FFT section from index.html and articles.html into the current
-checkout. All other original site files are preserved from the base archive.
-If the live site has newer changes, merge these two sections rather than
-replacing the whole checkout. Preview, verify links, then commit and push to
-the site repository. This delivery does not change live GitHub Pages.
+The FFT landing page is a short reading path: Python/NumPy, then PyCUDA/CuPy, then CUDA C++/cuFFT. Each notebook article contains a “Try it in Colab” button and a notebook download. Check the pages locally, then commit and push the update.

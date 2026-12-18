@@ -30,13 +30,12 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
-      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Gerchberg–Saxton on the GPU with PyCUDA</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=PyCUDA">PyCUDA</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=GPU">GPU</a><a href="articles.html?tag=Python">Python</a></nav>
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-pycuda.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-pycuda.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-pycuda.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-pycuda.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download self-contained notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-pycuda.html">Counter help</a></p><div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/03-pycuda-gs.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download self-contained notebook</a></div>
 <p>This is the GPU implementation of the <a href="gerchberg-saxton-phase-retrieval.html">NumPy Fourier-plane reference</a>. It uses the same GS steps; the changes concern array storage, FFT calls and amplitude-projection code. It does not use Fresnel propagation.</p>
 <p>The code offers two ways to calculate the amplitude projection: <strong>array-like expressions with <code>pycuda.gpuarray</code></strong>, or <strong>CUDA kernels that perform the projection element by element</strong>. Both execute on the GPU; the difference is how the element-wise operations are expressed and combined.</p>
 <h2>Why scikit-cuda is used for FFTs</h2>

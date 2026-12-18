@@ -30,13 +30,12 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
-      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>Multiple measurement planes and sequential GS updates</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=Phase%20retrieval">Phase retrieval</a><a href="articles.html?tag=Fresnel">Fresnel</a><a href="articles.html?tag=Multi-plane">Multi-plane</a><a href="articles.html?tag=Python">Python</a></nav>
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-multiplane.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-multiplane.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/06-multiplane-gs.ipynb" download>Download self-contained notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-multiplane.html">Counter help</a></p><div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/06-multiplane-gs.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a><a href="notebooks/06-multiplane-gs.ipynb" download>Download self-contained notebook</a></div>
 <section aria-labelledby="introduction"><h2 id="introduction">Introduction</h2>
 <p>The <a href="gerchberg-saxton-fresnel.html">two-plane Fresnel example</a> reconstructs a phase by imposing two measured amplitudes in turn. Here we use three intensity measurements. The unknown remains one complex field, represented in the central measurement plane.</p>
 <p>We process the measurements <strong>one after another</strong>. Each measurement modifies the current estimate, and the next measurement starts from that updated estimate. We do not calculate several independent reconstructed phases and then average them.</p></section>

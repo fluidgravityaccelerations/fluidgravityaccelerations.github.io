@@ -11,3 +11,9 @@
 .fft-status {padding:.8rem 1rem;border-left:3px solid #62afca;background:rgba(98,175,202,.08);}
 .fft-series-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;}
 .fft-series-list article {padding:1.2rem;border:1px solid #607188;border-radius:12px;}
+
+.fft-plain-list { padding-left: 1.5rem; }
+.fft-plain-list li { margin: .55rem 0; }
+.fft-plain-list a { text-decoration: underline; text-underline-offset: .18em; }
+.fft-actions .colab-button { border: 0; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #fff; font-weight: 700; }
+.fft-actions .colab-button:hover { transform: translateY(-1px); }

@@ -30,13 +30,12 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
-      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>FFTSHIFT and modulation for even and odd sizes</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=FFTSHIFT">FFTSHIFT</a><a href="articles.html?tag=Modulation">Modulation</a><a href="articles.html?tag=NumPy">NumPy</a><a href="articles.html?tag=Python">Python</a></nav>
 <p class="post-visits" data-post-visits data-counter-path="/fftshift-modulation-note.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Ffftshift-modulation-note.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Ffftshift-modulation-note.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Ffftshift-modulation-note.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Ffftshift-modulation-note.html">Counter help</a></p><div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/08-fftshift.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a><a href="notebooks/08-fftshift.ipynb" download>Download notebook</a></div>
 <p>The <a href="gerchberg-saxton-phase-retrieval.html">NumPy GS reference</a> uses native FFT ordering. This short programming example checks when modulation of the input is equivalent to <code>fftshift</code> of its spectrum.</p>
 <h2>The implementation difference</h2>
 <pre><code>k = n // 2
