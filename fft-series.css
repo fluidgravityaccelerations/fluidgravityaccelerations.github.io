@@ -14,3 +14,7 @@
 
 .fft-actions .colab-button { border-color: transparent; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #fff; font-weight: 700; }
 .fft-actions .colab-button:hover { transform: translateY(-1px); }
+
+.fft-implementation-path { padding-left: 1.5rem; }
+.fft-implementation-path li { margin: .9rem 0; }
+.fft-implementation-path strong { color: #ffe13b; }

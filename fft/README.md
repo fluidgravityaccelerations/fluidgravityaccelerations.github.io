@@ -1,6 +1,6 @@
 # FFT-Based Algorithms
 
-Six companion notebooks stored inside the FluidGravity Accelerations website repository. The examples implement Gerchberg–Saxton (GS) with a Fourier-plane magnitude constraint and with Fresnel propagation between two planes. Each problem has a NumPy reference, a PyCUDA/CuPy version, and a CUDA C++/cuFFT version.
+Companion and supplementary notebooks stored inside the FluidGravity Accelerations website repository. The examples implement Gerchberg–Saxton (GS) with a Fourier-plane magnitude constraint and with Fresnel propagation between two planes. Each problem has a NumPy reference, a PyCUDA/CuPy version, and a CUDA C++/cuFFT version.
 
 ## Notebooks
 
@@ -25,6 +25,6 @@ Open a notebook under `fft/notebooks/` in Jupyter. Its setup cell can find the p
 
 ## Run in Google Colab
 
-Open a notebook from the [FFT-Based Algorithms page](../fft-based-algorithms.html) using its **Open in Colab** link. For GPU notebooks, choose **Runtime → Change runtime type → GPU**. The first setup cell clones the website repository and installs the helper package from `fft/`. PyCUDA notebooks install PyCUDA and the CuPy wheel matching the CUDA toolkit. CUDA C++ notebooks compile the included source with `nvcc`.
+The public article page follows the Python, PyCUDA, and CUDA C++ implementations. Additional notebooks in this folder remain available as code examples. For GPU notebooks, choose **Runtime → Change runtime type → GPU**. The first setup cell clones the website repository and installs the helper package from `fft/`. PyCUDA notebooks install PyCUDA and the CuPy wheel matching the CUDA toolkit. CUDA C++ notebooks compile the included source with `nvcc`.
 
 The notebooks and helpers are versioned together with the site. No separate FFT repository or PyPI package is needed. The GS notebooks are the open teaching examples; a more advanced Fienup product can be developed separately.

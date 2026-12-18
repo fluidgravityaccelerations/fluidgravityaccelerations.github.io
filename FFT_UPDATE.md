@@ -1,7 +1,5 @@
-# FFT track update
+# FFT article track
 
-Based on FluidGravityAccelerations_site_updated_v6.zip, the latest saved site archive found.
-The later first-GS-post package could not be located by filename; its post has been recreated and expanded here.
-This archive preserves the v6 site and adds the FFT landing page, eight articles, five downloadable notebooks and a repository download.
-Live GitHub has not been changed. Before applying to a newer checkout, compare the homepage and article-index additions rather than overwriting unrelated changes.
-Read the repository VALIDATION.md for executed CPU checks and GPU/MATLAB limitations.
+The public site currently presents three Gerchberg–Saxton articles: the Python/NumPy reference, the PyCUDA/CuPy implementation, and the CUDA C++/cuFFT implementation. The landing page shows this order. Each article opens its corresponding notebook in Colab.
+
+The repository retains additional notebook and helper-code assets for independent study. They are not listed as current articles.

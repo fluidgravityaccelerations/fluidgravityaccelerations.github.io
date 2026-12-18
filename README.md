@@ -7,21 +7,21 @@ Static GitHub Pages site. Publish the contents of this folder at the root of the
 - `index.html` — home page and research themes.
 - `documents.html` — book chapters and public comments through Utterances.
 - `videos.html` — YouTube series.
-- `articles.html` — article topics and editorial shortlist.
-- `fft-based-algorithms.html` — six Colab and download links for the FFT notebooks.
+- `articles.html` — current article list and searchable legacy topic inventory.
+- `fft-based-algorithms.html` — a three-step reading path: Python/NumPy, PyCUDA/CuPy, and CUDA C++/cuFFT.
+- `gerchberg-saxton-phase-retrieval.html`, `gerchberg-saxton-pycuda.html`, and `gerchberg-saxton-cufft-thrust.html` — the current Gerchberg–Saxton articles.
 - `computational-differential-equations.html` — numerical-methods documentation.
 
-## Assets and code
+## Code and assets
 
-- `styles.css` and `assets/` — site styling, logo, and favicon.
+- `styles.css`, `fft-series.css`, and `assets/` — site styles, figures, logo, and favicon.
 - `documents/chapter01_a_first_cuda_program.pdf` — downloadable chapter PDF.
-- `articles.csv` — editable article-topic inventory; no external source links.
-- `fft/` — six FFT notebooks, their shared Python helper package, and CUDA/PyCUDA sources.
+- `articles.csv` — legacy topic inventory.
+- `notebooks/` — companion and supplementary notebooks; the three current articles link to the Python, PyCUDA, and CUDA C++ examples.
+- `fft/` — shared Python helpers and CUDA/PyCUDA sources.
 
-The FFT notebooks are stored in this site repository under `fft/`. The “Open in Colab” links point to those notebooks in the `main` branch. Their setup cells clone this same website repository and install the helper package from its `fft/` subfolder; no separate FFT repository is required. Direct notebook downloads are also available on the FFT page.
+The Colab buttons in the current Gerchberg–Saxton articles open notebooks stored in this site repository.
 
-The old archive containing external legacy article links and internal migration files is not part of this public package. The current article index remains in `articles.html`, with its editable topic inventory in `articles.csv`.
+## Comments
 
-## Utterances
-
-The comments widget on `documents.html` uses GitHub Issues through Utterances. Visitors do not install Utterances; the site owner installs the app once for the website repository. Commenters sign in with GitHub in the widget. Comments are public and can be moderated from the repository's Issues tab.
+Utterances is configured on `documents.html` through GitHub Issues. Visitors use the embedded comments widget; the site owner installs the app once for the repository.
