@@ -1,78 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Gerchberg–Saxton phase retrieval examples using NumPy, PyCUDA, CuPy, CUDA C++, and cuFFT." />
-  <title>FFT-Based Algorithms | FluidGravity Accelerations</title>
-  <link rel="icon" href="assets/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <header class="site-header">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFT-based Algorithms | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    .fft-index-page .fft-article h1 {
+      color: var(--text, #f2f6ff);
+    }
+    .fft-index-page .fft-article h2 {
+      color: #ffe13b;
+    }
+    .fft-index-page .fft-series-list {
+      margin-top: 1.5rem;
+    }
+    .fft-index-page .fft-series-list h3 {
+      margin: 0;
+      line-height: 1.4;
+    }
+    .fft-index-page .fft-series-list article:nth-child(odd) h3,
+    .fft-index-page .fft-series-list article:nth-child(odd) h3 a {
+      color: var(--text, #f2f6ff);
+    }
+    .fft-index-page .fft-series-list article:nth-child(even) h3,
+    .fft-index-page .fft-series-list article:nth-child(even) h3 a {
+      color: #ffe13b;
+    }
+    .fft-index-page .fft-series-list a:focus-visible {
+      outline: 2px solid #ffe13b;
+      outline-offset: 4px;
+    }
+  </style>
+</head><body class="fft-index-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
+      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
-  </header>
-  <main>
-    <section class="doc-hero section-shell">
-      <div><p class="eyebrow">Numerical computing · FFT · phase retrieval</p><h1>FFT-Based Algorithms</h1>
-        <p class="hero-text">A six-notebook collection centered on Gerchberg–Saxton phase retrieval. Fourier and Fresnel problems are developed from Python/NumPy references to GPU implementations.</p>
-        <div class="hero-actions"><a class="primary-button" href="#notebooks">Explore notebooks</a></div>
-      </div>
-      <div class="doc-badge"><span>6 NOTEBOOKS</span><strong>Fourier<br/>Fresnel<br/>NumPy<br/>CUDA</strong></div>
-    </section>
-    <section class="section-shell">
-      <div class="section-heading"><p class="eyebrow">Notebook collection</p><h2>Choose a problem and implementation</h2>
-        <p class="hero-text">Each notebook sets up the shared helper package. GPU notebooks require a GPU runtime; the CUDA C++ versions also require the CUDA toolkit and cuFFT.</p>
-      </div>
-      <div class="learning-grid">
-        <article class="learning-card">
-          <span class="tag">NumPy reference</span>
-          <h3>Gerchberg–Saxton · Fourier constraint</h3>
-          <p>CPU implementation for the measured Fourier-plane magnitude.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/01_gerchberg_saxton_fourier_numpy.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-        <article class="learning-card">
-          <span class="tag">PyCUDA + CuPy</span>
-          <h3>Gerchberg–Saxton · Fourier constraint</h3>
-          <p>PyCUDA projection kernels with CuPy FFT operations on the GPU.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/03_gerchberg_saxton_fourier_pycuda.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-        <article class="learning-card">
-          <span class="tag">CUDA C++ + cuFFT</span>
-          <h3>Gerchberg–Saxton · Fourier constraint</h3>
-          <p>CUDA kernels and cuFFT for the Fourier-plane problem.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/05_gerchberg_saxton_fourier_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-        <article class="learning-card">
-          <span class="tag">NumPy reference</span>
-          <h3>Gerchberg–Saxton · Fresnel propagation</h3>
-          <p>CPU implementation with forward and backward Fresnel propagation.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/02_gerchberg_saxton_fresnel_numpy.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-        <article class="learning-card">
-          <span class="tag">PyCUDA + CuPy</span>
-          <h3>Gerchberg–Saxton · Fresnel propagation</h3>
-          <p>PyCUDA projection and propagation kernels with CuPy FFTs.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/04_gerchberg_saxton_fresnel_pycuda.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-        <article class="learning-card">
-          <span class="tag">CUDA C++ + cuFFT</span>
-          <h3>Gerchberg–Saxton · Fresnel propagation</h3>
-          <p>CUDA kernels and cuFFT for the two-plane Fresnel problem.</p>
-          <div class="project-links"><a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/fft/notebooks/06_gerchberg_saxton_fresnel_cuda_cufft.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
-        </article>
-      </div>
-    </section>
-    <section class="section-shell about-panel">
-      <div><p class="eyebrow">Shared code</p><h2>One helper package for all notebooks.</h2></div>
-      <p>The repository includes common routines for reproducible problem generation, amplitude projection, error metrics, plotting, and binary data exchange. PyCUDA examples use CuPy for FFTs; the CUDA C++ examples use cuFFT. The repository focuses on GS; the planned advanced Fienup material will be developed separately.</p>
-    </section>
-  </main>
-  <footer class="site-footer"><p>© <span id="year"></span> FluidGravity Accelerations</p><a href="index.html#top">Home</a></footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-</body>
-</html>
+  </header><main class="fft-article">
+  <h1>FFT-based Algorithms</h1>
+  <div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download complete repository</a><a href="articles.html">All articles</a></div>
+  <h2>First track: Gerchberg–Saxton</h2>
+  <div class="fft-series-list">
+    <article><h3><a href="gerchberg-saxton-phase-retrieval.html">Gerchberg–Saxton: from two amplitudes to a complex field</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-fresnel.html">From the Fourier plane to Fresnel propagation</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-pycuda.html">Gerchberg–Saxton on the GPU with PyCUDA</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-cufft-thrust.html">CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-benchmarks.html">Benchmarking an iterative FFT algorithm fairly</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-optimization.html">Projection kernels: temporary arrays and memory traffic</a></h3></article>
+    <article><h3><a href="gerchberg-saxton-multiplane.html">Multiple measurement planes and sequential GS updates</a></h3></article>
+    <article><h3><a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></h3></article>
+  </div>
+</main><footer class="site-footer"><p>FluidGravity Accelerations</p><a href="index.html">Home</a></footer></body></html>
