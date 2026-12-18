@@ -1,37 +1,47 @@
-SEMPLIFICAZIONE DIDATTICA E PRODOTTO — 16 dicembre 2026
+AGGIORNAMENTO POST, NOTEBOOK E CONTATORI — 15 dicembre 2026
 
 SITO
-Copiare il contenuto nella radice del repository del sito mantenendo le cartelle,
-poi commit e push. Gli otto articoli offrono un unico notebook come download
-principale. Le istruzioni ora usano celle e parametri del notebook, senza percorsi
-verso vecchi script. Le quattro modifiche al primo post sono applicate; le figure
-sono rigenerate dai notebook stessi. I contatori e la loro diagnostica sono
-conservati; questo aggiornamento non certifica risolto il problema remoto.
+Copiare il contenuto dell'archivio nella radice del repository del sito,
+mantenendo le cartelle e sostituendo i file omonimi; poi commit e push.
+Il pacchetto contiene gli otto post, Articles e indice FFT aggiornati, i nuovi
+notebook CUDA e benchmark, notebook multi-plane, figure e download del codice.
+Il sito esistente fornisce styles.css, fft-series.css, logo e pagine generali.
 
-La pagina products.html contiene la prima versione installabile locale di FFT
-Phase Lab e i download della wheel e del sorgente. La voce Products compare nella
-navigazione delle pagine consegnate. Per aggiungerla anche ad altre pagine del sito
-non comprese nel pacchetto, aggiungere al loro menu lo stesso link products.html.
-Non sono state modificate pagine generali non incluse (Home, Documents, etc.).
+MODIFICHE
+- Fresnel: attribuzione a Misell e riferimento del 1973; frasi richieste eliminate.
+- PyCUDA: proiezioni array-like/kernel e ruoli PyCUDA/scikit-cuda/cuFFT espliciti.
+- CUDA: spiegazione RAII e notebook autonomo scaricabile con sorgenti incorporati.
+- Benchmark: notebook autonomo CPU e confronto facoltativo di output GPU.
+- Ottimizzazione: nuovo titolo e analisi concreta di temporanei/accessi in memoria.
+- Multi-plane: introduzione, teoria e implementazione riscritte passo per passo.
+- software-use.html e USAGE.md: avviso educativo, distinto dalla licenza.
+- PRODUCT_PLAN.md nel codice: proposta per un futuro prodotto installabile.
 
-REPOSITORY DIDATTICO
-Il download downloads/fft-based-algorithms.zip contiene soltanto README.md,
-USAGE.md e otto notebook nella cartella notebooks/gerchberg-saxton.
-Sono gli stessi file scaricabili dagli articoli: nessuna seconda implementazione.
-Per sostituire la vecchia struttura, seguire la sezione di migrazione nel README:
-la sovrascrittura di uno ZIP non elimina vecchie cartelle. Conservare un backup
-fuori dal repository prima di sostituirne il contenuto visibile.
-La distribuzione completa v0.1.5 rimane nell'archivio della consegna precedente.
+CONTATORI — VERIFICA REALE ANCORA NECESSARIA
+Registrazione visite e visualizzazione del numero sono ora indipendenti.
+La registrazione usa lo script standard GoatCounter. Il numero e letto dal
+JSON pubblico; un badge SVG ufficiale resta disponibile come alternativa.
+Non viene mai inventato uno zero in caso di errore.
+I nuovi nomi post-visits-v3.js/css evitano di riutilizzare i vecchi file in cache.
+Tutti gli otto post includono un solo tracker e un percorso esplicito.
+La modifica del renderer non cambia i percorsi o i conteggi gia raccolti.
 
-PRODOTTO
-Download sorgente: downloads/FFT_Phase_Lab_0_1_0_source.zip
-Download wheel: downloads/fluidgravity_phase_lab-0.1.0-py3-none-any.whl
-Dopo il download della wheel:
-python -m pip install fluidgravity_phase_lab-0.1.0-py3-none-any.whl
-phase-lab demo --backend numpy
-phase-lab compare --backends all
+Aprire dopo la pubblicazione:
+visit-counter-check.html?path=%2Fgerchberg-saxton-phase-retrieval.html
+La pagina mostra risposta/errore, percorso esatto e link diretti al contatore.
+Il servizio puo mantenere i numeri in cache fino a quattro ore.
+Il problema reale non e ancora diagnosticato: da qui l'accesso al sito live era
+bloccato. I test locali non dimostrano che l'endpoint remoto funzioni.
 
-Il prodotto e separato dai notebook e non e necessario per eseguirli.
-La prima versione implementa il modello Fourier. Le opzioni PyCUDA e CUDA/Thrust
-sono incluse come percorsi opzionali da validare su GPU. NumPy e verificato.
-Il pacchetto non e pubblicato su PyPI e non viene assegnata una nuova licenza.
+CODICE
+Il download contiene il repository completo v0.1.5. I codici didattici restano
+indipendenti. Il prodotto proposto non e stato pubblicato su PyPI e non viene
+aggiunta una pagina Products vuota. Nessuna licenza e assegnata con questo avviso.
+Se si sovrascrive una copia precedente alla v0.1.4, eliminare anche il vecchio
+examples/inverse-problems/gerchberg-saxton/02-fresnel/gs_fresnel.m.
+
+VERIFICHE
+20 controlli numerici e 6 test JS simulati superati. Notebook benchmark eseguito.
+Notebook CUDA: preparazione verificata, compilazione ed esecuzione GPU saltate
+esplicitamente per assenza del dispositivo/compilatore. Non si dichiara risolto
+il guasto remoto del contatore prima della verifica sul sito pubblicato.

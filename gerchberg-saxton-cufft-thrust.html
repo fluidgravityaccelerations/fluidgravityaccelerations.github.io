@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-cufft-thrust.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-cufft-thrust.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-cufft-thrust.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-cufft-thrust.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/04-cuda-gs.ipynb" download>Download notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-cufft-thrust.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/04-cuda-gs.ipynb" download>Download self-contained notebook</a></div>
 <p>This C++/CUDA version implements the <a href="gerchberg-saxton-phase-retrieval.html">NumPy Fourier-plane reference</a>. cuFFT supplies the transforms. The source builds two executables that differ only in amplitude projection and inverse scaling.</p>
 <h2>Changes from Python</h2>
 <table class="program-diff"><thead><tr><th>Python reference</th><th>CUDA C++ implementation</th></tr></thead><tbody>
@@ -48,4 +48,12 @@
 <h2>Two builds from one source</h2>
 <p><code>USE_THRUST</code> selects the projection and scaling implementations. <strong>RAII</strong> (Resource Acquisition Is Initialization) is the C++ technique used for this ownership: a small object acquires a GPU buffer or FFT plan when constructed and releases it in its destructor. Leaving the scope, including through an exception, therefore frees the corresponding resource. Both executables reuse allocations and the FFT plan. Thrust operations and cuFFT execute on the same stream. CUDA/cuFFT return values are checked, and resources are released by their owning objects.</p>
 <p>The iteration remains: forward FFT, impose the Fourier amplitude, inverse FFT, scale, impose the spatial amplitude. A zero current sample takes the target amplitude with phase zero.</p>
-<p>The downloadable notebook embeds the C++/CUDA source, input generation and comparison code. Python orchestrates compilation and execution; the solver itself remains CUDA C++. A CUDA-capable environment is required for the GPU cells.</p><h2>Build and check in the notebook</h2><p>The notebook contains the visible C++ source, generates the inputs, compiles the Thrust and kernel variants with <code>nvcc</code>, and compares their one-step results with NumPy. Run the cells in order in a CUDA environment. Build and execution are explicitly skipped when the compiler or device is unavailable.</p><p>To run repeated experiments through an installed command, see <a href="products.html">FFT Phase Lab</a>. GPU compilation and execution remain to be verified on target hardware.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-benchmarks.html">Benchmarking an iterative FFT algorithm fairly</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
+<p>The downloadable notebook embeds the C++/CUDA source, CMake configuration, input arrays and comparison utility. Python orchestrates compilation and execution; the solver itself remains CUDA C++. A CUDA-capable environment is required for the GPU cells.</p><h2>Build and check</h2>
+<p>From <code>examples/inverse-problems/gerchberg-saxton/04-cuda</code>, with CMake and a compatible CUDA toolkit:</p>
+<pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/gs_cufft_thrust fixture 32 40 1 results-thrust-one
+./build/gs_cufft_kernels fixture 32 40 1 results-kernels-one
+python ../05-benchmark/compare.py --fixture fixture --field results-thrust-one/field.bin --iterations 1 --max-relative-error 1e-4
+python ../05-benchmark/compare.py --fixture fixture --field results-kernels-one/field.bin --iterations 1 --max-relative-error 1e-4</code></pre>
+<p>Arguments are fixture directory, rows, columns, iterations and output directory. Both outputs contain <code>field.bin</code> and <code>metrics.json</code>. Fixed-iteration timings exclude residual diagnostics. The source has not been compiled or run in the preparation environment; validation and timing require a CUDA machine.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-benchmarks.html">Benchmarking an iterative FFT algorithm fairly</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

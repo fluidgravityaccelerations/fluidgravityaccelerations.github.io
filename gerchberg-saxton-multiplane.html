@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-multiplane.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-multiplane.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-multiplane.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/06-multiplane-gs.ipynb" download>Download notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-multiplane.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/06-multiplane-gs.ipynb" download>Download self-contained notebook</a></div>
 <section aria-labelledby="introduction"><h2 id="introduction">Introduction</h2>
 <p>The <a href="gerchberg-saxton-fresnel.html">two-plane Fresnel example</a> reconstructs a phase by imposing two measured amplitudes in turn. Here we use three intensity measurements. The unknown remains one complex field, represented in the central measurement plane.</p>
 <p>We process the measurements <strong>one after another</strong>. Each measurement modifies the current estimate, and the next measurement starts from that updated estimate. We do not calculate several independent reconstructed phases and then average them.</p></section>
@@ -52,7 +52,7 @@
 <p>Repeat the sweep using its final central estimate. The order in this implementation is always −d, 0, +d. Processing later measurements can disturb agreement with earlier measurements; we therefore repeat the sequence rather than expecting one pass to satisfy all three at once.</p>
 <p>All updates act on the complex field. No phase-averaging step is used or needed in this algorithm.</p></section>
 <section aria-labelledby="implementation"><h2 id="implementation">Implementation details</h2>
-<p>The downloadable notebook contains the CPU implementation in Python with NumPy and Matplotlib. It generates a synthetic true field, calculates the three intensities, and starts reconstruction from the central amplitude with a random phase. The true phase is used only to assess the result.</p>
+<p>The CPU implementation is <code>06-multiplane/gs_multiplane.py</code>, written in Python with NumPy and Matplotlib. It generates a synthetic true field, calculates the three intensities, and starts reconstruction from the central amplitude with a random phase. The true phase is used only to assess the result.</p>
 <h3>Representing the three planes</h3>
 <p><code>distances = [-2e-3, 0, 2e-3]</code> stores propagation distances from the central plane in metres. <code>hs[j]</code> stores the Fresnel multiplier for distance <code>distances[j]</code>, and <code>amplitudes[j]</code> stores the measured amplitude at that plane. Each amplitude image has shape <code>(ny, nx)</code>; the plane number is a separate list index.</p>
 <p>For one distance, <code>prop(field, h)</code> applies <code>ifft2(fft2(field) * h)</code>. Passing <code>np.conj(h)</code> instead of <code>h</code> reverses the propagation. At distance zero, <code>h</code> is an array of ones, so propagation leaves the field unchanged apart from roundoff.</p>
@@ -67,6 +67,9 @@
 <p>This produces one curve per measurement. It answers a concrete question: <em>how well does the current central estimate explain every observation?</em> Measuring each error immediately after imposing its own amplitude would instead give zero by construction.</p>
 <p>These checks require three extra forward predictions per sweep. They are included to explain the reconstruction and are part of this script's execution time. The final +d error is near roundoff because that is the last constraint imposed; errors at the earlier planes can remain larger.</p>
 <h3>Run and experiment</h3>
-<p>Run the notebook cells in order:</p><pre><code>truth, field, history = demo(iterations=100)
-show_result(truth, field, history, all_errors=True)</code></pre><p>The extra example changes the grid and iteration count:</p><pre><code>truth, field, history = demo(shape=(48,64), iterations=200)</code></pre><p>The true field, reconstructed central field and three error columns remain directly accessible in notebook variables. More measurements do not guarantee recovery of the true phase.</p></section>
+<p>From <code>examples/inverse-problems/gerchberg-saxton/06-multiplane</code>:</p>
+<pre><code>python -m pip install -r requirements.txt
+python gs_multiplane.py --iterations 100 --output results
+python gs_multiplane.py --iterations 500 --output results/longer</code></pre>
+<p>The output contains <code>multiplane.npz</code> with the true and reconstructed central fields and three error columns, plus <code>multiplane.png</code> with the three curves. The notebook embeds the same code. More measurements add constraints, but do not guarantee recovery of the true phase or convergence to a unique solution.</p></section>
 <nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="fftshift-modulation-note.html">FFTSHIFT and modulation for even and odd sizes</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

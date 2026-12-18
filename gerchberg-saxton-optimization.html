@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-optimization.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-optimization.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-optimization.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-optimization.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/07-projection-kernels.ipynb" download>Download notebook</a></div><p>The <a href="gerchberg-saxton-pycuda.html">PyCUDA article</a> introduced array expressions and a CUDA kernel as two implementations of the same projection. Moving the solver to a GPU is already an acceleration strategy. This note examines a more specific programming choice: how many temporary arrays and memory passes are needed inside the projection.</p>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-optimization.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download the PyCUDA notebook</a></div><p>The <a href="gerchberg-saxton-pycuda.html">PyCUDA article</a> introduced array expressions and a CUDA kernel as two implementations of the same projection. Moving the solver to a GPU is already an acceleration strategy. This note examines a more specific programming choice: how many temporary arrays and memory passes are needed inside the projection.</p>
 <h2>What happens in the array-expression variant</h2>
 <pre><code>mag = abs(field)
 safe = ga.if_positive(mag, mag, ga.ones_like(mag))
@@ -48,6 +48,10 @@ projected = ga.if_positive(mag, field / safe,
 u[i] = m &gt; 0
     ? complex_t(a[i]*u[i].real()/m, a[i]*u[i].imag()/m)
     : complex_t(a[i], 0.0f);</code></pre>
-<p>Each thread loads its complex sample and target amplitude, computes the magnitude locally, and overwrites that sample. No complete magnitude or safe-divisor array is stored. The focused notebook runs this projection on a few complex samples, including zero, and checks both GPU results against NumPy.</p>
+<p>Each thread loads its complex sample and target amplitude, computes the magnitude locally, and overwrites that sample. No complete magnitude or safe-divisor array is stored. This is the kernel already supplied in <code>03-pycuda/gs_pycuda.py</code>; this post explains its implementation cost rather than introducing a third solver.</p>
 <h2>What to compare</h2>
-<p>Download the focused notebook and run the projection cell. Change the target amplitudes to repeat the small example. For a full-solver comparison, see <a href="products.html">FFT Phase Lab</a> or the PyCUDA article.</p><p>The kernel avoids full intermediate magnitude and safe-divisor arrays. Whether that improves total solver time depends on the selected GPU and workload; no measured GPU speedup is supplied.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-multiplane.html">Multiple measurement planes and sequential GS updates</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
+<p>From <code>examples/inverse-problems/gerchberg-saxton/03-pycuda</code>:</p>
+<pre><code>python gs_pycuda.py --fixture fixture --variant array --iterations 100 --output results/array
+python gs_pycuda.py --fixture fixture --variant kernel --iterations 100 --output results/kernel</code></pre>
+<p>Use the one-iteration checks from the PyCUDA article before timing. Then compare resident-loop time, temporary allocations and kernel launches on the same GPU. cuFFT may dominate total time, so reducing the projection cost need not produce a large solver speedup. No measured GPU performance advantage is claimed here.</p>
+<nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-multiplane.html">Multiple measurement planes and sequential GS updates</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>

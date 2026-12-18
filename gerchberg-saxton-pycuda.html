@@ -28,7 +28,7 @@
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="products.html">Products</a>
+      <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
       <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
       <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -36,7 +36,7 @@
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-pycuda.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-pycuda.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-pycuda.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-pycuda.html">Counter help</a></p><div class="fft-actions"><a href="notebooks/03-pycuda-gs.ipynb" download>Download notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-pycuda.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/03-pycuda-gs.ipynb" download>Download self-contained notebook</a></div>
 <p>This is the GPU implementation of the <a href="gerchberg-saxton-phase-retrieval.html">NumPy Fourier-plane reference</a>. It uses the same GS steps; the changes concern array storage, FFT calls and amplitude-projection code. It does not use Fresnel propagation.</p>
 <p>The code offers two ways to calculate the amplitude projection: <strong>array-like expressions with <code>pycuda.gpuarray</code></strong>, or <strong>CUDA kernels that perform the projection element by element</strong>. Both execute on the GPU; the difference is how the element-wise operations are expressed and combined.</p>
 <h2>Why scikit-cuda is used for FFTs</h2>
@@ -54,5 +54,11 @@ v = projection(v, db)
 fft.ifft(v, u, plan, scale=True)
 u = projection(u, da)</code></pre>
 <p>The script creates the plan and buffers before this loop. In <code>kernel</code> mode, each thread reads a complex sample and its target amplitude, then overwrites that sample. In <code>array</code> mode, GPU array expressions may allocate intermediate arrays. Both choose phase zero when the current sample is zero.</p>
-<h2>Run the notebook</h2><p>The notebook generates the input arrays, shows the CPU reference and defines both GPU variants. It needs a configured CUDA/PyCUDA/scikit-cuda environment for GPU execution.</p><pre><code>field, metrics = solve_gpu(a, b, initial, iterations=1, variant="kernel")
-field, metrics = solve_gpu(a, b, initial, iterations=1, variant="array")</code></pre><p>Start with the included one-step comparison, then increase the iteration count. All inputs are generated in the notebook; no fixture download is needed. GPU execution remains to be verified on a CUDA machine.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-cufft-thrust.html">CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
+<h2>Run and check</h2>
+<p>From <code>examples/inverse-problems/gerchberg-saxton/03-pycuda</code>, use a compatible CUDA/PyCUDA/scikit-cuda environment:</p>
+<pre><code>python -m pip install -r requirements.txt
+python gs_pycuda.py --fixture fixture --variant kernel --iterations 1 --output results/kernel-one
+python gs_pycuda.py --fixture fixture --variant array --iterations 1 --output results/array-one
+python ../05-benchmark/compare.py --fixture fixture --field results/kernel-one/field.bin --iterations 1 --max-relative-error 1e-4
+python ../05-benchmark/compare.py --fixture fixture --field results/array-one/field.bin --iterations 1 --max-relative-error 1e-4</code></pre>
+<p>The included fixture stores the same input amplitudes and initial field for CPU and GPU. Outputs are <code>field.bin</code> and <code>metrics.json</code>. Timings separate setup, transfers and the resident loop, which excludes residual diagnostics. GPU execution remains to be verified on a CUDA machine; no measured speedup is supplied.</p><nav class="gs-next-article" aria-label="Next article"><p><strong>Next article</strong></p><p><a href="gerchberg-saxton-cufft-thrust.html">CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</a></p></nav></main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
