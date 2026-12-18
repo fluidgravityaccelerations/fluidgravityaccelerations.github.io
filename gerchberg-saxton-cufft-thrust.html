@@ -27,15 +27,16 @@
 <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path": "/gerchberg-saxton-cufft-thrust.html", "no_events": true}' async src="https://gc.zgo.at/count.js"></script>
 </head><body class="gs-phase-page"><header class="site-header">
     <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo" /></a>
-    <nav class="site-nav" aria-label="Main navigation">
+    <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a>
       <a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a>
-      <a href="index.html#projects">Projects</a><a href="index.html#about">About</a>
+      <a href="index.html#focus">Projects</a><a href="index.html#top">About</a>
+      <a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header><main class="fft-article"><p><a href="fft-based-algorithms.html">FFT-based Algorithms</a> / Gerchberg–Saxton</p><h1>CUDA C++ Gerchberg–Saxton with cuFFT and Thrust</h1><nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=FFT">FFT</a><a href="articles.html?tag=Gerchberg-Saxton">Gerchberg-Saxton</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=cuFFT">cuFFT</a><a href="articles.html?tag=Thrust">Thrust</a><a href="articles.html?tag=GPU">GPU</a></nav>
 <p class="post-visits" data-post-visits data-counter-path="/gerchberg-saxton-cufft-thrust.html" role="status" aria-live="polite">
 <span>Visits:</span><span data-post-visits-value hidden></span>
 <a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-cufft-thrust.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fgerchberg-saxton-cufft-thrust.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a>
-<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-cufft-thrust.html">Counter help</a></p><div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/04-cuda-gs.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a><a href="notebooks/04-cuda-gs.ipynb" download>Download self-contained notebook</a></div>
+<a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-cufft-thrust.html">Counter help</a></p><div class="fft-actions"><a href="downloads/fft-based-algorithms.zip">Download repository</a><a href="notebooks/04-cuda-gs.ipynb" download>Download self-contained notebook</a></div>
 <p>This C++/CUDA version implements the <a href="gerchberg-saxton-phase-retrieval.html">NumPy Fourier-plane reference</a>. cuFFT supplies the transforms. The source builds two executables that differ only in amplitude projection and inverse scaling.</p>
 <h2>Changes from Python</h2>
 <table class="program-diff"><thead><tr><th>Python reference</th><th>CUDA C++ implementation</th></tr></thead><tbody>

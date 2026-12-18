@@ -4,25 +4,24 @@ Static GitHub Pages site. Publish the contents of this folder at the root of the
 
 ## Pages
 
-- `index.html` — home page and selected projects.
+- `index.html` — home page and research themes.
 - `documents.html` — book chapters and public comments through Utterances.
 - `videos.html` — YouTube series.
-- `articles.html` — the FFT series entry and searchable topic inventory.
-- `fft-based-algorithms.html` — a concise reading path from Python/NumPy to PyCUDA/CuPy and CUDA C++/cuFFT.
-- `gerchberg-saxton-*.html` and `fftshift-modulation-note.html` — eight focused articles. Each article with a companion notebook has a “Try it in Colab” button and a notebook download.
+- `articles.html` — article topics and editorial shortlist.
+- `fft-based-algorithms.html` — six Colab and download links for the FFT notebooks.
 - `computational-differential-equations.html` — numerical-methods documentation.
 
-## FFT examples
+## Assets and code
 
-The eight article pages link to companion notebooks in `notebooks/`. The directory also contains a phase-only GS example. The `fft/` directory contains the shared Python helper package, CUDA/PyCUDA sources, and project documentation. The Colab buttons open notebooks from the `main` branch of this website repository; no separate FFT repository is needed.
+- `styles.css` and `assets/` — site styling, logo, and favicon.
+- `documents/chapter01_a_first_cuda_program.pdf` — downloadable chapter PDF.
+- `articles.csv` — editable article-topic inventory; no external source links.
+- `fft/` — six FFT notebooks, their shared Python helper package, and CUDA/PyCUDA sources.
 
-## Site files
+The FFT notebooks are stored in this site repository under `fft/`. The “Open in Colab” links point to those notebooks in the `main` branch. Their setup cells clone this same website repository and install the helper package from its `fft/` subfolder; no separate FFT repository is required. Direct notebook downloads are also available on the FFT page.
 
-- `styles.css`, `fft-series.css`, and `assets/` — styles, logo, figures, and favicon.
-- `chapter01_a_first_cuda_program.pdf` and `documents/` — downloadable chapter material.
-- `articles.csv` — editable legacy topic inventory.
-- `downloads/` — source and example packages.
+The old archive containing external legacy article links and internal migration files is not part of this public package. The current article index remains in `articles.html`, with its editable topic inventory in `articles.csv`.
 
-## Comments
+## Utterances
 
-Utterances is configured on `documents.html` through GitHub Issues. Visitors do not install Utterances; they use the embedded comments widget.
+The comments widget on `documents.html` uses GitHub Issues through Utterances. Visitors do not install Utterances; the site owner installs the app once for the website repository. Commenters sign in with GitHub in the widget. Comments are public and can be moderated from the repository's Issues tab.

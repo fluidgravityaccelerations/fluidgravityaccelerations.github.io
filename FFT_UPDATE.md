@@ -1,5 +1,7 @@
-# FFT series update
+# FFT track update
 
-The site contains eight short Gerchberg–Saxton articles and their companion notebooks. The FFT landing page presents the learning path in three stages: Python/NumPy, PyCUDA/CuPy, and CUDA C++/cuFFT. Each article that explains a notebook has its own “Try it in Colab” button and a direct notebook download.
-
-The Colab buttons open notebooks stored in the `notebooks/` directory of this site repository. This update changes the site files only; publish it by copying the files to the repository root and committing the changes.
+Based on FluidGravityAccelerations_site_updated_v6.zip, the latest saved site archive found.
+The later first-GS-post package could not be located by filename; its post has been recreated and expanded here.
+This archive preserves the v6 site and adds the FFT landing page, eight articles, five downloadable notebooks and a repository download.
+Live GitHub has not been changed. Before applying to a newer checkout, compare the homepage and article-index additions rather than overwriting unrelated changes.
+Read the repository VALIDATION.md for executed CPU checks and GPU/MATLAB limitations.
