@@ -6,12 +6,12 @@ Companion and supplementary notebooks stored inside the FluidGravity Acceleratio
 
 | Notebook | Implementation | Problem |
 |---|---|---|
-| `01_gerchberg_saxton_fourier_numpy.ipynb` | NumPy | Fourier-plane constraint |
-| `02_gerchberg_saxton_fresnel_numpy.ipynb` | NumPy | Two-plane Fresnel propagation |
-| `03_gerchberg_saxton_fourier_pycuda.ipynb` | PyCUDA kernels + CuPy FFT | Fourier-plane constraint |
-| `04_gerchberg_saxton_fresnel_pycuda.ipynb` | PyCUDA kernels + CuPy FFT | Two-plane Fresnel propagation |
-| `05_gerchberg_saxton_fourier_cuda_cufft.ipynb` | CUDA C++ + cuFFT | Fourier-plane constraint |
-| `06_gerchberg_saxton_fresnel_cuda_cufft.ipynb` | CUDA C++ + cuFFT | Two-plane Fresnel propagation |
+| `gerchberg_saxton_fourier_numpy.ipynb` | NumPy | Fourier-plane constraint |
+| `gerchberg_saxton_fresnel_numpy.ipynb` | NumPy | Two-plane Fresnel propagation |
+| `gerchberg_saxton_fourier_pycuda.ipynb` | PyCUDA kernels + CuPy FFT | Fourier-plane constraint |
+| `gerchberg_saxton_fresnel_pycuda.ipynb` | PyCUDA kernels + CuPy FFT | Two-plane Fresnel propagation |
+| `gerchberg_saxton_fourier_cuda_cufft.ipynb` | CUDA C++ + cuFFT | Fourier-plane constraint |
+| `gerchberg_saxton_fresnel_cuda_cufft.ipynb` | CUDA C++ + cuFFT | Two-plane Fresnel propagation |
 
 ## Run locally
 
