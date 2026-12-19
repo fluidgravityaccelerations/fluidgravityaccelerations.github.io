@@ -87,76 +87,21 @@
 </section>
 
 <section aria-labelledby="implementation">
-  <h2 id="implementation">Implementation details</h2>
-
-  <h3>Python reference implementation</h3>
-  <p>The code in this article is written in <strong>Python</strong>. It uses <strong>NumPy</strong> for arrays and FFTs and <strong>Matplotlib</strong> for the figures. It runs on a CPU; neither C nor CUDA is required for this first example. The notebook contains the implementation directly and can run in Google Colab without importing a repository package.</p>
-  <p>The initial phase is drawn uniformly from \([-\pi,\pi)\). The random generator is initialized with a fixed seed so that the example can be reproduced.</p>
-
-  <h3>FFT normalization, array ordering and FFTSHIFT</h3>
-  <p>The forward FFT, <code>np.fft.fft2</code>, is unscaled. The inverse, <code>np.fft.ifft2</code>, includes the factor <code>1 / (nx * ny)</code>. Arrays have shape <code>(ny, nx)</code>, with x along columns and y along rows. The reference calculations use double precision.</p>
-  <p><strong>FFTSHIFT is not used in the iterative loop.</strong> NumPy stores the zero-frequency component at index <code>[0, 0]</code>. Both the Fourier amplitude data and the current transformed field use that same native ordering. <code>np.fft.fftshift</code> can move the zero-frequency component to the centre for a spectrum plot; <code>np.fft.ifftshift</code> reverses that rearrangement. If a centred measured spectrum is supplied, convert it to native ordering before passing it to the solver.</p>
-
-  <h3>Implementing the amplitude projection</h3>
-  <p>Here <code>z</code> denotes the current complex value at a single pixel, and <code>A</code> is the measured amplitude at that pixel. In the Fourier plane the target amplitude is <code>B</code>. For a nonzero sample, the projection is \(P_A(z)=A z/|z|\). At zero, the phase is undefined: this implementation chooses phase zero and returns \(A\). If the target amplitude is also zero, the result is zero. The division is performed only where the current magnitude is nonzero.</p>
-  <pre><code>def project(field, amplitude):
-    magnitude = np.abs(field)
-    direction = np.ones_like(field, dtype=np.complex128)
-    np.divide(field, magnitude, out=direction, where=magnitude &gt; 0)
-    return amplitude * direction</code></pre>
-  <p>This handles zero samples without changing the exact amplitude projection into division by <code>abs(field) + epsilon</code>.</p>
-  <p>With the measured amplitudes already computed, the core iteration is:</p>
-  <pre><code>v = np.fft.fft2(u)
-w = project(v, amplitude_fourier)
-q = np.fft.ifft2(w)
-updated = project(q, amplitude_space)
-relative_change = np.linalg.norm(updated - u) / np.linalg.norm(amplitude_space)
-u = updated</code></pre>
-
-  <h3>Running the example</h3>
-  <p>Run the following commands from <code>examples/inverse-problems/gerchberg-saxton/01-numpy</code>. Install NumPy and Matplotlib, then execute the reference example:</p>
-  <pre><code>python -m pip install -r requirements.txt
-python gs_numpy.py --iterations 100 --output results</code></pre>
-  <p>The default example uses a 128 × 128 grid. A synthetic complex field supplies the spatial and Fourier intensities and the true phase used for comparison in the figure. The solver receives the measured amplitudes and the initial estimate; the true phase is used only to assess the reconstruction.</p>
-  <p>By default the code runs for the requested number of iterations. The optional checks work as follows:</p>
-  <ul>
-    <li><code>--change-tolerance 1e-8</code> stops when \(\delta_k\leq10^{-8}\): consecutive spatial estimates are almost identical. This exit is labelled <code>small_update</code>.</li>
-    <li><code>--tolerance 1e-3</code> stops when \(r_k\leq10^{-3}\): both relative amplitude errors are at most 0.1% in the normalized Euclidean norm. This exit is labelled <code>converged</code>.</li>
-  </ul>
-  <p>If both options are given, the loop stops when either check is satisfied; the amplitude check has priority if both are satisfied on the same iteration.</p>
-
-  <h3>Amplitude, stopping error and phases</h3>
-  <figure class="gs-results-figure">
-    <a href="assets/fft/gs-fourier-panels-73d6c1eb373f.png" target="_blank" rel="noopener" aria-label="Open the four-panel Gerchberg-Saxton figure at full resolution">
-      <img src="assets/fft/gs-fourier-panels-73d6c1eb373f.png" width="1442" height="1254" loading="lazy" alt="Top row: spatial amplitude and relative amplitude error. Bottom row: true and reconstructed spatial phases.">
-    </a>
-    <figcaption>Top left: spatial amplitude. Top right: the relative amplitude error \(r_k\) used by the amplitude stopping check. Bottom left: true phase. Bottom right: reconstructed phase. The phase maps use the same colour scale.</figcaption>
-  </figure>
-  <p>The plotting code writes the four-panel figure as <code>convergence.png</code> and <code>convergence.svg</code>, and the amplitude-error values as <code>amplitude_error.csv</code>. The iterate labelled \(k=0\) is the initial estimate before the first Fourier projection.</p>
-
-  <h3>Further experiments with the same Fourier model</h3>
-  <p>Use a different output directory for each run:</p>
-  <ul class="gs-experiments">
-    <li>Change only the initial random phase:
-      <pre><code>python gs_numpy.py --seed 21 --iterations 100 --output results/seed21</code></pre>
-    </li>
-    <li>Allow more iterations:
-      <pre><code>python gs_numpy.py --iterations 500 --output results/longer</code></pre>
-    </li>
-    <li>Use an odd rectangular grid:
-      <pre><code>python gs_numpy.py --ny 95 --nx 127 --iterations 100 --output results/rectangle</code></pre>
-    </li>
-    <li>Add noise to the measured intensities:
-      <pre><code>python gs_numpy.py --noise-relative 0.02 --iterations 300 --output results/noise02</code></pre>
-    </li>
-  </ul>
-  <p>In the last run, independent Gaussian noise is added to the two intensities before taking their square roots. Its standard deviation is 2% of the RMS of each clean intensity. Negative noisy values are clipped to zero. The noise seed is fixed independently of the initial-phase seed, so changing <code>--seed</code leaves the noisy data unchanged. Noisy measurements can leave a nonzero amplitude error.</p>
-
-  <h3 class="gs-reference-title">References and applications</h3>
+  <h2 id="implementation">Implementation and three runs</h2>
+  <p>The <a href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/01-numpy-gs.ipynb" target="_blank" rel="noreferrer">NumPy notebook</a> contains the complete Python implementation and plots. It uses a 128 × 128 synthetic field with known spatial amplitude and Fourier amplitude; the hidden phase is used only to compare the reconstruction. NumPy's forward FFT is unscaled and its inverse FFT includes the normalization factor.</p>
+  <p>The notebook compares three runs:</p>
+  <ol>
+    <li><strong>Noiseless reference:</strong> clean Fourier amplitude and a spatial phase drawn uniformly from \([-π,π]\).</li>
+    <li><strong>Noisy measurement:</strong> Gaussian perturbation of the Fourier amplitude, scaled to a norm-based SNR of approximately 34 dB, with a random initial phase. The perturbation is saved as <code>fourier_noise.npy</code>.</li>
+    <li><strong>Back-projection initialization:</strong> the same saved noisy measurement, initialized with the phase of the inverse FFT of the measured Fourier amplitude after assigning it zero spectral phase.</li>
+  </ol>
+  <p>The comparison changes only the initialization between the last two runs. Back-projection is a deterministic starting estimate; it does not restore the missing Fourier phase or guarantee a better result. The notebook reports the amplitude residuals and displays the reference and reconstructed phase maps.</p>
+  <p>In the amplitude projection, zero-valued samples are handled explicitly: when the current field is zero, the code assigns phase zero rather than dividing by zero. The full routine and the three experiments are kept in the notebook to avoid duplicating code here.</p>
+  <h3 class="gs-reference-title">References</h3>
   <ol class="gs-references">
-    <li id="ref-1">R. W. Gerchberg and W. O. Saxton, “A practical algorithm for the determination of phase from image and diffraction plane pictures,” <em>Optik</em> <strong>35</strong>(2), 237–246 (1972). The original two-intensity phase-retrieval algorithm.</li>
-    <li id="ref-2">J. R. Fienup, <a href="https://doi.org/10.1364/AO.21.002758">“Phase retrieval algorithms: a comparison,”</a> <em>Applied Optics</em> <strong>21</strong>(15), 2758–2769 (1982). Analysis of GS and related iterative algorithms; discusses electron microscopy and wavefront sensing. <a href="https://sites.rochester.edu/fienup/wp-content/uploads/2019/07/AO82_PRComparison.pdf">Author-hosted PDF</a>.</li>
-    <li id="ref-3">R. Gerchberg, <a href="https://doi.org/10.1038/240404a0">“Holography without Fringes in the Electron Microscope,”</a> <em>Nature</em> <strong>240</strong>, 404–406 (1972). Experimental phase recovery from image and diffraction measurements of a negatively stained catalase crystal.</li>
+    <li id="ref-1">R. W. Gerchberg and W. O. Saxton, “A practical algorithm for the determination of phase from image and diffraction plane pictures,” <em>Optik</em> <strong>35</strong>(2), 237–246 (1972).</li>
+    <li id="ref-2">J. R. Fienup, <a href="https://doi.org/10.1364/AO.21.002758">“Phase retrieval algorithms: a comparison,”</a> <em>Applied Optics</em> <strong>21</strong>(15), 2758–2769 (1982). <a href="https://sites.rochester.edu/fienup/wp-content/uploads/2019/07/AO82_PRComparison.pdf">Author-hosted PDF</a>.</li>
+    <li id="ref-3">R. Gerchberg, <a href="https://doi.org/10.1038/240404a0">“Holography without Fringes in the Electron Microscope,”</a> <em>Nature</em> <strong>240</strong>, 404–406 (1972).</li>
   </ol>
 </section>
 <nav class="gs-next-article" aria-label="Next article">
