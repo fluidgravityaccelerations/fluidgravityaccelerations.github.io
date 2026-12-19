@@ -39,7 +39,7 @@
 <a data-count-note href="visit-counter-check.html?path=%2Fgerchberg-saxton-pycuda.html">Counter help</a></p><div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/pycuda-gs.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
 <p>This notebook is the GPU companion to the <a href="gerchberg-saxton-phase-retrieval.html">NumPy reference</a>. It uses the same synthetic field, random-phase seed and norm-based noise model. The GPU calculation uses <code>float32</code> amplitudes and <code>complex64</code> fields, so small differences from NumPy are expected.</p>
 <h2>What runs on the GPU</h2>
-<p>PyCUDA stores the field and measured amplitudes in device arrays and launches an elementwise CUDA kernel for each amplitude projection. The FFTs run through cuFFT using the <code>scikit-cuda</code> interface. Each iteration transforms the field, imposes the measured Fourier amplitude, transforms back, and imposes the known spatial amplitude.</p>
+<p>PyCUDA stores the field and measured amplitudes in device arrays and launches an elementwise CUDA kernel for each amplitude projection. PyCUDA does not provide an FFT wrapper, so the notebook calls NVIDIA cuFFT directly through Python's standard <code>ctypes</code> module. The transforms still run on the GPU; no <code>scikit-cuda</code> package is required. Each iteration transforms the field, imposes the measured Fourier amplitude, transforms back, and imposes the known spatial amplitude.</p>
 <h2>Three cases</h2>
 <ol>
 <li><strong>Noiseless reference:</strong> clean Fourier amplitude and a spatial phase initialized uniformly in \([-π,π]\).</li>

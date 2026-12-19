@@ -9,7 +9,7 @@ Il sito esistente fornisce styles.css, fft-series.css, logo e pagine generali.
 
 MODIFICHE
 - Fresnel: attribuzione a Misell e riferimento del 1973; frasi richieste eliminate.
-- PyCUDA: proiezioni array-like/kernel e ruoli PyCUDA/scikit-cuda/cuFFT espliciti.
+- PyCUDA: GPU arrays and projection kernels, with direct cuFFT calls through ctypes (no scikit-cuda dependency).
 - CUDA: spiegazione RAII e notebook autonomo scaricabile con sorgenti incorporati.
 - Benchmark: notebook autonomo CPU e confronto facoltativo di output GPU.
 - Ottimizzazione: nuovo titolo e analisi concreta di temporanei/accessi in memoria.
