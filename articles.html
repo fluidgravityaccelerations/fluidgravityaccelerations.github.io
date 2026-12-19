@@ -120,6 +120,14 @@
       letter-spacing: -0.04em;
       margin: 0;
     }
+    body.articles-page .article-subject-link {
+      margin: 1.1rem 0 0;
+      font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.035em;
+    }
+    body.articles-page .article-subject-link a { color: var(--cyan); }
     body.articles-page .archive-controls {
       grid-template-columns: minmax(0, 1fr) minmax(150px, 0.5fr);
       margin: 1.25rem 0 0.65rem;
@@ -194,7 +202,12 @@
   </header>
 
   <main>
-    <p class="articles-series-link"><a href="fft-based-algorithms.html">FFT-based Algorithms</a></p>
+    <section class="section-shell inventory-section" aria-labelledby="article-subjects-title">
+      <div class="inventory-inner">
+        <h2 class="inventory-title" id="article-subjects-title">Article Subjects</h2>
+        <p class="article-subject-link"><a href="fft-based-algorithms.html">FFT-based Algorithms</a></p>
+      </div>
+    </section>
     <section class="section-shell inventory-section" aria-labelledby="topic-inventory-title">
       <div class="inventory-inner">
         <h2 class="inventory-title" id="topic-inventory-title">Topic inventory</h2>
