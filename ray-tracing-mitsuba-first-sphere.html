@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ray Tracing with Mitsuba: The First Sphere | FluidGravity Accelerations</title><meta name="description" content="Build the first red-sphere ray-tracing image with a short Python scene description in Mitsuba 3."><meta name="keywords" content="Mitsuba, ray tracing, Python, rendering, computer graphics"><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><style>
+  .mitsuba-article h2 { color:#ffe13b; }
+  .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+  .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
+  .article-tags a:hover { background:rgba(255,225,59,.18); }
+</style><link rel="stylesheet" href="assets/post-visits-v3.css"><script defer src="assets/post-visits-v3.js"></script>
+</head><body class="mitsuba-article-page"><header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a></nav>
+</header><main class="fft-article mitsuba-article">
+  <p><a href="articles.html">Articles</a> / <a href="ray-tracing-with-mitsuba.html">Ray Tracing with Mitsuba</a></p>
+  <h1>Ray Tracing with Mitsuba: The First Sphere</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Ray%20tracing">Ray tracing</a><a href="articles.html?tag=Mitsuba">Mitsuba</a><a href="articles.html?tag=Python">Python</a><a href="articles.html?tag=Rendering">Rendering</a><a href="articles.html?tag=Computer%20graphics">Computer graphics</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/ray-tracing-mitsuba-first-sphere.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fray-tracing-mitsuba-first-sphere.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fray-tracing-mitsuba-first-sphere.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a data-count-note href="visit-counter-check.html?path=%2Fray-tracing-mitsuba-first-sphere.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/mitsuba-first-sphere.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+  <p>Chapter 5 of <em>Ray Tracing in One Weekend</em> builds its first image around a single red sphere. This notebook reaches the same visual milestone with Mitsuba 3: a sphere against a blue-to-white background.</p>
+  <h2>One scene description, one render</h2>
+  <p>The Python dictionary describes a perspective sensor, a sphere centered in front of it, and an environment map for the background. The sphere emits red light so its visible color stays uniform, like the book’s first hit-coloring example. Mitsuba generates camera rays and performs the ray-sphere intersection internally.</p>
+  <p>The notebook creates the small gradient environment image in a few NumPy lines, then passes the scene to <code>mi.load_dict</code> and renders it. There are no custom ray, camera, or object classes. The code focuses on the scene components that Mitsuba needs.</p>
+  <h2>What this example leaves for later</h2>
+  <p>This is a first rendering, not a full port of the book’s ray tracer. Surface normals, shading, multiple objects, and materials will come in later examples. The notebook starts with Mitsuba’s <code>scalar_rgb</code> CPU variant so it can run without a GPU; the scene description can be used with a compatible CUDA variant in a later GPU-focused experiment.</p>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="ray-tracing-with-mitsuba.html">Back to Ray Tracing with Mitsuba</a></p></nav>
+</main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
