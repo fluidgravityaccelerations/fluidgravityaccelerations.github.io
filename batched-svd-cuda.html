@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Batched SVD on the GPU with cuSOLVER | FluidGravity Accelerations</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><meta name="keywords" content="CUDA, cuSOLVER, batched SVD, linear algebra, GPU">
+<style>
+  .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+  .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
+  .article-tags a:hover { background:rgba(255,225,59,.18); }
+  .article-tags a:focus-visible { outline:2px solid #ffe13b; outline-offset:3px; }
+  .svd-article h2 { color:#ffe13b; }
+</style>
+<link rel="stylesheet" href="assets/post-visits-v3.css"><script defer src="assets/post-visits-v3.js"></script>
+</head><body class="svd-article-page"><header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a></nav>
+</header><main class="fft-article svd-article">
+  <p><a href="articles.html">Articles</a> / <a href="linear-algebra.html">Linear Algebra</a></p>
+  <h1>Batched SVD on the GPU with cuSOLVER</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Linear%20Algebra">Linear Algebra</a><a href="articles.html?tag=SVD">SVD</a><a href="articles.html?tag=Batched%20SVD">Batched SVD</a><a href="articles.html?tag=CUDA">CUDA</a><a href="articles.html?tag=cuSOLVER">cuSOLVER</a><a href="articles.html?tag=GPU">GPU</a><a href="articles.html?tag=NumPy">NumPy</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/batched-svd-cuda.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fbatched-svd-cuda.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fbatched-svd-cuda.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a data-count-note href="visit-counter-check.html?path=%2Fbatched-svd-cuda.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/batched-svd-cuda.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+  <p>This example computes the singular values of 16,384 real 3 × 3 matrices using the batched Jacobi SVD routine in cuSOLVER. It compares the result with NumPy and reports CPU and GPU library times.</p>
+  <h2>One call for a batch</h2>
+  <p><code>cusolverDnDgesvdjBatched</code> applies the same SVD routine to a batch of matrices with common dimensions. The cuSOLVER interface requires column-major storage and limits each matrix dimension to 32. This notebook requests singular values only; it does not calculate the left or right singular vectors. See the <a href="https://docs.nvidia.com/cuda/cusolver/" target="_blank" rel="noreferrer">cuSOLVER documentation</a> for the full interface.</p>
+  <h2>What the notebook does</h2>
+  <p>NumPy creates a reproducible batch and computes a CPU reference. A visible <code>%%writefile</code> cell writes the C++/CUDA program, which is compiled with <code>nvcc</code> and linked to cuSOLVER. The program queries the workspace size, runs the batch and checks the <code>info</code> result for every matrix. The notebook then compares the singular values with NumPy.</p>
+  <p>The per-matrix <code>info</code> array matters: cuSOLVER returns one status value for each input matrix. The notebook allocates the full array and verifies every entry. Its GPU timing covers the solver call, not data transfers or setup, so the reported CPU and GPU times describe this workload and are not a general speedup guarantee.</p>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><strong>Linear Algebra</strong></p><p><a href="linear-algebra.html">Back to Linear Algebra</a></p></nav>
+</main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
