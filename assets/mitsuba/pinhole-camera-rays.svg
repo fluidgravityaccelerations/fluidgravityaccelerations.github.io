@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="570" viewBox="0 0 1100 570" role="img" aria-labelledby="title desc">
+  <title id="title">Perspective pinhole camera and scene geometry</title>
+  <desc id="desc">A pinhole camera at negative y sends rays through image pixels toward a sphere at the world origin. The rays diverge, and z points up.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d7ff"/><stop offset="1" stop-color="#f4f8ff"/></linearGradient>
+    <radialGradient id="ball" cx="32%" cy="28%" r="72%"><stop offset="0" stop-color="#ff777b"/><stop offset="1" stop-color="#bd202c"/></radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34445c"/></marker>
+    <marker id="rayarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#596d8a"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172338}.label{font-size:20px;font-weight:600}.small{font-size:16px}.tiny{font-size:14px}.axis{stroke:#34445c;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.ray{stroke:#596d8a;stroke-width:2.5;fill:none;marker-end:url(#rayarrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1098" height="568" rx="18" fill="#f7f8fc" stroke="#d7dce7"/>
+  <text x="45" y="46" class="label">Perspective sensor: one pinhole, one ray direction per pixel</text>
+  <text x="45" y="77" class="small">World coordinates: camera at (0, −2, 0), looking along +y; +z is up.</text>
+
+  <!-- image plane and pixel array -->
+  <path d="M330 164 L330 410 L384 385 L384 189 Z" fill="url(#sky)" stroke="#23324a" stroke-width="2.5"/>
+  <g stroke="#6e82a0" stroke-width="1.2" opacity=".8">
+    <path d="M330 205L375 211M330 246L366 252M330 287L357 293M330 328L348 334M330 369L339 375"/>
+    <path d="M341 159L341 405M352 154L352 400M363 149L363 395M374 144L374 390"/>
+  </g>
+  <rect x="343" y="251" width="11" height="42" fill="#ffdf62" fill-opacity=".82" stroke="#8a6b00" stroke-width="2"/>
+  <text x="275" y="440" class="small">virtual image plane</text>
+  <text x="274" y="460" class="tiny">film pixels / samples</text>
+
+  <!-- pinhole body -->
+  <path d="M125 231 L197 246 L197 330 L125 345 Z" fill="#d9e0eb" stroke="#23324a" stroke-width="2.5"/>
+  <path d="M197 246L220 259L220 317L197 330Z" fill="#b9c5d6" stroke="#23324a" stroke-width="2.5"/>
+  <circle cx="220" cy="288" r="7" fill="#e29b20" stroke="#653f08" stroke-width="2"/>
+  <text x="76" y="377" class="label">pinhole</text>
+  <text x="68" y="399" class="small">camera origin</text>
+  <text x="71" y="421" class="small">(0, −2, 0)</text>
+
+  <!-- rays from pinhole through selected pixel samples -->
+  <path class="ray" d="M220 288L348 272L762 118"/>
+  <path class="ray" d="M220 288L348 314L762 450"/>
+  <path class="ray" d="M220 288L348 293L681 293"/>
+  <circle cx="348" cy="272" r="5" fill="#f0b400" stroke="#6b5200"/>
+  <circle cx="348" cy="314" r="5" fill="#f0b400" stroke="#6b5200"/>
+  <circle cx="348" cy="293" r="5" fill="#f0b400" stroke="#6b5200"/>
+  <text x="440" y="195" class="small" transform="rotate(-20 440 195)">camera rays diverge</text>
+  <text x="415" y="344" class="small">one ray per sampled pixel</text>
+
+  <!-- sphere at origin -->
+  <circle cx="761" cy="293" r="91" fill="url(#ball)" stroke="#81202a" stroke-width="3"/>
+  <text x="714" y="286" class="label" fill="#fff">sphere</text>
+  <text x="719" y="311" class="small" fill="#fff">at origin</text>
+  <text x="716" y="333" class="small" fill="#fff">(0, 0, 0)</text>
+
+  <!-- world axes in the diagram plane -->
+  <circle cx="883" cy="290" r="4" fill="#172338"/>
+  <path class="axis" d="M883 290L1026 290"/>
+  <text x="1034" y="296" class="label">+y</text>
+  <text x="921" y="319" class="tiny">camera looks this way</text>
+  <path class="axis" d="M883 290L883 155"/>
+  <text x="874" y="144" class="label">+z</text>
+  <text x="900" y="176" class="tiny">up</text>
+  <path class="axis" d="M883 290L964 372"/>
+  <text x="970" y="389" class="label">+x</text>
+  <text x="875" y="419" class="tiny">x points out of the page in this view</text>
+
+  <path d="M478 496H820" stroke="#8390a3" stroke-width="1.5" stroke-dasharray="6 7"/>
+  <text x="45" y="520" class="small">Rays that intersect the sphere see its red emission; rays that miss it sample the environment background.</text>
+</svg>
