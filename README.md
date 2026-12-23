@@ -2,26 +2,21 @@
 
 Static GitHub Pages site. Publish the contents of this folder at the root of the `fluidgravityaccelerations.github.io` repository. No build step is required.
 
-## Pages
+## Main pages
 
-- `index.html` — home page and research themes.
-- `documents.html` — book chapters and public comments through Utterances.
+- `index.html` — homepage.
+- `documents.html` — book chapters and comments through Utterances.
 - `videos.html` — YouTube series.
-- `articles.html` — current article list and searchable legacy topic inventory.
-- `fft-based-algorithms.html` — a three-step reading path: Python/NumPy, PyCUDA/CuPy, and CUDA C++/cuFFT.
-- `gerchberg-saxton-phase-retrieval.html`, `gerchberg-saxton-pycuda.html`, and `gerchberg-saxton-cufft-thrust.html` — the current Gerchberg–Saxton articles.
-- `computational-differential-equations.html` — numerical-methods documentation.
+- `articles.html` — searchable article list.
+- `fft-based-algorithms.html` and `linear-algebra.html` — article collections.
+- `ray-tracing-with-mitsuba.html` — Mitsuba article sequence.
+- `products.html` — downloadable software previews.
 
-## Code and assets
+## Companion code
 
-- `styles.css`, `fft-series.css`, and `assets/` — site styles, figures, logo, and favicon.
-- `documents/chapter01_a_first_cuda_program.pdf` — downloadable chapter PDF.
-- `articles.csv` — legacy topic inventory.
-- `notebooks/` — companion and supplementary notebooks; the three current articles link to the Python, PyCUDA, and CUDA C++ examples.
-- `fft/` — shared Python helpers and CUDA/PyCUDA sources.
+- `notebooks/` contains the current Colab notebooks linked from articles.
+- `fft/` contains the shared helper package and additional NumPy, PyCUDA, and CUDA/cuFFT examples for FFT-based algorithms.
+- `documents/chapter01_a_first_cuda_program.pdf` is the downloadable book chapter.
+- `assets/` contains the site logo, favicon, current figures, styles, and visit-counter files.
 
-The Colab buttons in the current Gerchberg–Saxton articles open notebooks stored in this site repository.
-
-## Comments
-
-Utterances is configured on `documents.html` through GitHub Issues. Visitors use the embedded comments widget; the site owner installs the app once for the repository.
+The site has one canonical logo and favicon under `assets/`. Avoid adding duplicate copies to the repository root.
