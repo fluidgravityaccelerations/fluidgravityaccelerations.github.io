@@ -8,6 +8,8 @@
   .mitsuba-camera-figure { margin:1.25rem 0 1.5rem; }
   .mitsuba-camera-figure img { display:block; width:min(100%, 980px); height:auto; border:1px solid var(--line); border-radius:12px; background:#f7f8fc; }
   .mitsuba-camera-figure figcaption { margin-top:.55rem; color:var(--muted); font-size:.9rem; }
+  .mitsuba-article pre.mitsuba-code { overflow-x:auto; margin:1rem 0; padding:1rem 1.15rem; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.055); color:var(--text); font-size:.9rem; line-height:1.55; }
+  .mitsuba-article pre.mitsuba-code code { white-space:pre; }
   .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
   .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
   .article-tags a:hover { background:rgba(255,225,59,.18); }
@@ -43,8 +45,18 @@
     <img src="assets/mitsuba/pinhole-camera-rays.svg" alt="Diagram of a perspective pinhole camera at (0, minus 2, 0), a pixel grid on the image plane, diverging camera rays, a sphere at the world origin, and x, y, z axes with z pointing up.">
     <figcaption>Each pixel defines a direction from the pinhole into the scene. The camera is at <code>(0, -2, 0)</code>, looks along <code>+y</code>, and uses <code>+z</code> as its up direction. The image plane in this schematic is a virtual plane used to illustrate the film samples.</figcaption>
   </figure>
-  <h2>What do the background dimensions mean?</h2>
-  <p><code>sky_height</code> and <code>sky_width</code> set the dimensions of the small <code>256 × 128</code> latitude-longitude environment-map image, not the rendered picture. <code>vertical</code> is a row-by-row blend fraction: it runs from zero at the top to one at the bottom. The formula blends the top blue RGB value with the bottom white value, and broadcasting repeats each row across the map width. The final image resolution is set separately by the camera film to <code>512 × 288</code> pixels.</p>
-  <p>The next examples can add surface normals, shading, and more objects while keeping the scene description concise.</p>
+  <h2>Creating the sky background image</h2>
+  <p>This code builds a small PNG that Mitsuba uses as a <a href="https://mitsuba.readthedocs.io/en/stable/src/generated/plugins_emitters.html" target="_blank" rel="noreferrer">latitude-longitude environment map</a>. <code>sky_height</code> and <code>sky_width</code> are its row and column counts; they do not set the final rendered image size.</p>
+  <pre class="mitsuba-code"><code>sky_height, sky_width = 128, 256
+vertical = np.linspace(0.0, 1.0, sky_height, dtype=np.float32)[:, None, None]
+top = np.array([0.5, 0.7, 1.0], dtype=np.float32)
+bottom = np.ones(3, dtype=np.float32)
+sky = top * (1.0 - vertical) + bottom * vertical
+sky = np.broadcast_to(sky, (sky_height, sky_width, 3))
+Image.fromarray(np.uint8(255 * sky)).save("sky.png")</code></pre>
+  <p><code>vertical</code> contains 128 blend weights from 0 to 1. The <code>[:, None, None]</code> adds two dimensions, so each weight applies to all three RGB channels in one image row. <code>top</code> is the blue RGB color <code>[0.5, 0.7, 1.0]</code>; <code>bottom</code> is white, <code>[1, 1, 1]</code>. For weight <code>t</code>, the formula <code>(1 − t) top + t bottom</code> gives blue at the first row and white at the last. <code>broadcast_to</code> repeats each row across all 256 columns.</p>
+  <p>The last line scales the normalized RGB values to the 0–255 range, converts them to 8-bit integers, and writes <code>sky.png</code>. The conversion truncates fractional values, so it can change a channel by less than one intensity level; it does not remove the gradient. The top row becomes approximately <code>[127, 178, 255]</code> and the bottom row exactly <code>[255, 255, 255]</code>.</p>
+  <p>In the rendered scene, however, the background looks only pale blue to nearly white. That is because an environment map wraps around a sphere: the camera looks along <code>+y</code> and sees only a narrow band around the map’s equator, not its full pole-to-pole height. The camera’s <code>53.13°</code> vertical field of view samples only part of the blue-to-white map. The subtle gradient in the render is therefore a consequence of the environment-map projection, not of <code>uint8</code> truncation. To make the full blue-to-white transition fill the rendered frame, the map gradient would need to be stretched over the band visible to this camera.</p>
+  <p>The final image dimensions are set separately by the camera film to <code>512 × 288</code> pixels.</p>
   <nav class="gs-next-article" aria-label="Series navigation"><p><a href="ray-tracing-with-mitsuba.html">Back to Ray Tracing with Mitsuba</a></p></nav>
 </main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
