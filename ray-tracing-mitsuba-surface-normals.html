@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ray Tracing with Mitsuba: Surface Normals | FluidGravity Accelerations</title><meta name="description" content="Extend a Mitsuba sphere scene with a normal AOV to recreate the normal-colored sphere from Ray Tracing in One Weekend."><meta name="keywords" content="Ray tracing, Mitsuba, Python, surface normals, AOV, rendering, computer graphics"><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="fft-series.css"><style>
+  .mitsuba-article h2 { color:#ffe13b; }
+  .mitsuba-preview { margin:1.2rem 0 1.6rem; }
+  .mitsuba-preview img { display:block; width:min(100%, 800px); height:auto; border:1px solid var(--line); border-radius:12px; }
+  .mitsuba-preview figcaption { margin-top:.5rem; color:var(--muted); font-size:.9rem; }
+  .mitsuba-article pre.mitsuba-code { overflow-x:auto; margin:1rem 0; padding:1rem 1.15rem; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.055); color:var(--text); font-size:.9rem; line-height:1.55; }
+  .mitsuba-article pre.mitsuba-code code { white-space:pre; }
+  .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+  .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
+  .article-tags a:hover { background:rgba(255,225,59,.18); }
+</style><link rel="stylesheet" href="assets/post-visits-v3.css"><script defer src="assets/post-visits-v3.js"></script>
+<script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path": "/ray-tracing-mitsuba-surface-normals.html", "no_events": true}' async src="https://gc.zgo.at/count.js"></script>
+</head><body class="mitsuba-article-page"><header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a></nav>
+</header><main class="fft-article mitsuba-article">
+  <p><a href="articles.html">Articles</a> / <a href="ray-tracing-with-mitsuba.html">Ray Tracing with Mitsuba</a></p>
+  <h1>Ray Tracing with Mitsuba: Surface Normals</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Ray%20tracing">Ray tracing</a><a href="articles.html?tag=Mitsuba">Mitsuba</a><a href="articles.html?tag=Python">Python</a><a href="articles.html?tag=Rendering">Rendering</a><a href="articles.html?tag=Computer%20graphics">Computer graphics</a><a href="articles.html?tag=Surface%20normals">Surface normals</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/ray-tracing-mitsuba-surface-normals.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fray-tracing-mitsuba-surface-normals.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fray-tracing-mitsuba-surface-normals.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a data-count-note href="visit-counter-check.html?path=%2Fray-tracing-mitsuba-surface-normals.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/mitsuba-first-sphere.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+  <figure class="mitsuba-preview"><img src="assets/mitsuba/mitsuba-surface-normals.png" alt="A sphere colored by its surface normals, against a blue-to-white environment"><figcaption>The same sphere and environment, with each visible surface point colored by its normal direction.</figcaption></figure>
+  <p><a href="https://raytracing.github.io/books/RayTracingInOneWeekend.html" target="_blank" rel="noreferrer"><em>Ray Tracing in One Weekend</em></a> introduces this normal-colored sphere as Image 4 in Chapter 6. This post extends the <a href="ray-tracing-mitsuba-first-sphere.html">previous Mitsuba example</a>: it keeps the same camera, sphere, and environment, then asks Mitsuba to expose the sphere’s surface normals.</p>
+  <h2>From a normal vector to a color</h2>
+  <p>A surface normal is a unit vector perpendicular to a surface. Its three components lie between -1 and 1. The book maps them to RGB with <code>0.5 * (normal + 1)</code>, shifting and scaling each component into the color range from 0 to 1. This is a visualization of orientation, not a material color or a lighting calculation.</p>
+  <h2>Read normals with an AOV</h2>
+  <p>Mitsuba’s AOV integrator can add auxiliary outputs to a render. Here, <code>sh_normal</code> asks for the shading normal at each visible surface point. The notebook maps that three-channel result to RGB and leaves the original environment image in pixels where the camera ray misses the sphere. No custom ray-sphere intersection code is needed.</p>
+  <pre class="mitsuba-code"><code>normal_integrator = mi.load_dict({
+    "type": "aov",
+    "aovs": "normal:sh_normal",
+    "integrator": {"type": "path", "max_depth": 1},
+})
+
+mi.render(scene, spp=8, integrator=normal_integrator)
+aovs = dict(scene.sensors()[0].film().bitmap().split())
+normals = np.array(aovs["normal"])[..., :3]
+normal_rgb = np.clip(0.5 * (normals + 1.0), 0.0, 1.0)</code></pre>
+  <p>The AOV provides the geometric information; a short NumPy step combines the mapped normals with the existing sky. The notebook keeps both renders so the change from a solid red sphere to Image 4 is easy to compare.</p>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="ray-tracing-mitsuba-first-sphere.html">Previous: The First Sphere</a></p><p><a href="ray-tracing-with-mitsuba.html">Back to Ray Tracing with Mitsuba</a></p></nav>
+</main><footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer></body></html>
