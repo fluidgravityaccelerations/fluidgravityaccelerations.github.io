@@ -18,9 +18,12 @@
   let badgeFailed = false;
   const failure = message => {
     panel.dataset.countState = 'fallback';
-    panel.title = message;
-    note.hidden = false;
+    panel.title = message + (badgeFailed ? '' : ' The SVG counter fallback is available.');
+    // A working SVG count is still useful when the JSON request is blocked.
+    // Show troubleshooting only when the image fallback also fails.
+    note.hidden = !badgeFailed;
     note.textContent = 'Counter help';
+    fallback.hidden = badgeFailed;
     value.hidden = !badgeFailed;
     if (badgeFailed) value.textContent = 'Unavailable';
   };
