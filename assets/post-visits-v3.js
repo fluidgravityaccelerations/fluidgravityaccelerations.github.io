@@ -47,7 +47,7 @@
       fallback.hidden = true;
       note.hidden = true;
       panel.dataset.countState = 'ready';
-      panel.title = 'Public GoatCounter count for ' + path + '; cached by the service for up to four hours.';
+      panel.title = 'Public GoatCounter count for ' + path + '; the public counter image may be cached by GoatCounter for 30 minutes.';
     })
     .catch(error => failure(error.name === 'AbortError' ? 'Public count timed out.' : error.message))
     .finally(() => clearTimeout(timer));
