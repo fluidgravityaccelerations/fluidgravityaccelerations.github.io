@@ -88,6 +88,11 @@ a {
   transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
+.site-nav .nav-email {
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
 .site-nav a:hover {
   color: var(--text);
 }
