@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="fft-series.css">
   <style>
     .quantum-article h2 { color:#ffe13b; }
+    .quantum-article .matrix { overflow-x:auto; padding:.75rem 1rem; border-left:3px solid #ffe13b; background:rgba(255,225,59,.06); color:var(--text,#e8eef5); line-height:1.55; }
     .quantum-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
     .quantum-article .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
   </style>
   <link rel="stylesheet" href="assets/post-visits-v3.css">
-  <script defer src="assets/post-visits-v4.js"></script>
+  <script defer src="assets/post-visits-v5.js"></script>
   <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/cudaq-first-circuit.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="quantum-article-page">
@@ -30,13 +31,40 @@
   <p class="post-visits" data-post-visits data-counter-path="/cudaq-first-circuit.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Fcudaq-first-circuit.html">Counter help</a></p>
   <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/cudaq-bell-state.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
   <h2>Goal</h2>
-  <p>This short example prepares a two-qubit Bell state and measures it using CUDA-Q’s CPU simulator. It introduces a quantum register, two familiar gates, and repeated measurement without requiring a GPU or access to quantum hardware.</p>
-  <h2>The circuit</h2>
-  <p>CUDA-Q starts both qubits in <code>|0⟩</code>. A Hadamard gate, <code>h</code>, creates an equal superposition on the first qubit. A controlled-X gate, <code>x.ctrl</code>, flips the second qubit when the first is 1. The resulting state is <code>(|00⟩ + |11⟩)/√2</code>: the two qubits are correlated, so an ideal measurement gives either <code>00</code> or <code>11</code>, each with probability one half.</p>
-  <h2>Run it</h2>
-  <p>The notebook removes older CUDA-Q distributions, installs CUDA-Q 0.17.0, and selects the <code>qpp-cpu</code> simulator explicitly. Run the install cell first. If CUDA-Q was already imported in your Colab session, restart the session from <strong>Runtime → Restart session</strong>, then continue from the import cell. The final cell samples 2,000 measurements and prints the counts; small differences from a 50/50 split are expected.</p>
-  <p>If <code>import cudaq</code> still fails, the install may be incomplete or conflicting. Check the installed CUDA-Q packages and follow NVIDIA’s <a href="https://nvidia.github.io/cuda-quantum/latest/using/install/local_installation.html" target="_blank" rel="noreferrer">installation guide</a> before rerunning the circuit.</p>
-  <p>This is a circuit demonstration, not a performance comparison. The simulator runs on the CPU and the notebook does not submit work to a quantum processor. See the <a href="https://nvidia.github.io/cuda-quantum/latest/using/quick_start.html" target="_blank" rel="noreferrer">CUDA-Q quick start</a> and the documentation for <a href="https://nvidia.github.io/cuda-quantum/latest/using/basics/run_kernel.html" target="_blank" rel="noreferrer"><code>sample</code></a> for more detail.</p>
+  <p>This example prepares a two-qubit Bell state, reads it on CUDA-Q’s CPU simulator, and compares the exact simulated probabilities with 2,000 sampled measurements. It introduces state preparation, the Hadamard and controlled-X gates, and the difference between a state’s probabilities and finite measurement counts. It does not require a GPU or a quantum processor.</p>
+
+  <h2>What does it mean to prepare a qubit?</h2>
+  <p>A classical bit is either 0 or 1. An ideal qubit can be in a state <code>|ψ⟩ = α|0⟩ + β|1⟩</code>, where <code>α</code> and <code>β</code> are complex amplitudes and <code>|α|² + |β|² = 1</code>. A measurement in the computational basis returns 0 with probability <code>|α|²</code> or 1 with probability <code>|β|²</code>; a single measurement does not reveal both amplitudes.</p>
+  <p>To <em>prepare</em> a qubit means to initialize it in a specified state before applying gates. In this simulator, <code>cudaq.qvector(2)</code> creates two qubits in the known starting state <code>|00⟩</code>. A physical device must reset or otherwise initialize its qubits to the same starting state. The simulator makes that ideal starting condition explicit.</p>
+
+  <h2>Deriving the circuit with matrices</h2>
+  <p>A quantum gate is a matrix that transforms the column vector of a state. The Hadamard gate is</p>
+  <pre class="matrix">H = (1/√2) [[ 1,  1 ],
+             [ 1, -1 ]]</pre>
+  <p>Starting from <code>|0⟩ = [1, 0]ᵀ</code>, matrix multiplication gives <code>H|0⟩ = [1/√2, 1/√2]ᵀ</code>, or <code>(|0⟩ + |1⟩)/√2</code>. The two measurement probabilities are the squared magnitudes of the amplitudes, so both are 1/2.</p>
+  <p>For two qubits, use the basis order <code>(|00⟩, |01⟩, |10⟩, |11⟩)</code>. Applying Hadamard to the first qubit and leaving the second unchanged gives</p>
+  <pre class="matrix">(H ⊗ I) |00⟩ = (1/√2) [1, 0, 1, 0]ᵀ
+              = (|00⟩ + |10⟩)/√2</pre>
+  <p>The controlled-X gate (CNOT) has the matrix</p>
+  <pre class="matrix">CNOT = [[ 1, 0, 0, 0 ],
+        [ 0, 1, 0, 0 ],
+        [ 0, 0, 0, 1 ],
+        [ 0, 0, 1, 0 ]]</pre>
+  <p>It leaves a basis state unchanged when the first qubit (control) is 0 and swaps <code>|10⟩</code> with <code>|11⟩</code> when the control is 1. Thus</p>
+  <pre class="matrix">CNOT · (1/√2) [1, 0, 1, 0]ᵀ = (1/√2) [1, 0, 0, 1]ᵀ
+                              = (|00⟩ + |11⟩)/√2</pre>
+  <p>This final state is the Bell state <code>|Φ⁺⟩</code>. The outcomes are correlated: measuring the first qubit as 0 leaves the second at 0, and measuring the first as 1 leaves the second at 1. One measurement still returns only one bit string, either <code>00</code> or <code>11</code>.</p>
+
+  <h2>Notebook, step by step</h2>
+  <p><strong>Install the packages.</strong> The first cell removes older CUDA-Q distributions that can conflict, upgrades <code>pip</code>, and installs CUDA-Q 0.17.0. The final Python lines locate the installed <code>cudaq-core</code> package, add its directory to the active interpreter, and invalidate Python’s import cache. This lets the next cell see the newly installed native module without requiring a session restart. If CUDA-Q had already been imported successfully before reinstalling, restart the runtime first.</p>
+  <p><strong>Select the simulator.</strong> <code>import cudaq</code> loads the Python interface. <code>cudaq.set_target("qpp-cpu")</code> explicitly selects the CPU state-vector simulator. The next two print statements report the installed version and selected target.</p>
+  <p><strong>Define the circuit.</strong> <code>@cudaq.kernel</code> marks <code>bell_state</code> as a quantum kernel. <code>cudaq.qvector(2)</code> creates two qubits initialized to <code>|00⟩</code>. <code>h(qubits[0])</code> applies the Hadamard matrix to the first qubit. <code>x.ctrl(qubits[0], qubits[1])</code> applies CNOT, with qubit 0 as control and qubit 1 as target. There is no explicit <code>mz</code> call: <code>cudaq.sample</code> measures all qubits at the end of each run.</p>
+  <p><strong>Calculate the theoretical probabilities.</strong> <code>cudaq.get_state(bell_state)</code> asks the simulator for the ideal state vector before sampling. The loop considers the four possible two-bit outcomes. <code>state.amplitude(...)</code> retrieves the complex amplitude for each bit string, and <code>abs(amplitude)**2</code> turns that amplitude into its probability. The exact results are 1/2 for <code>00</code> and <code>11</code>, and 0 for <code>01</code> and <code>10</code>.</p>
+  <p><strong>Take measurements.</strong> <code>cudaq.sample(bell_state, shots_count=shots)</code> asks the simulator for 2,000 measurement shots. The table prints each outcome’s exact probability, its integer count, and its measured fraction <code>count / shots</code>. The fractions fluctuate around the theoretical values because sampling is random.</p>
+  <p><strong>Check the fluctuation.</strong> For <code>p = 1/2</code> and 2,000 independent shots, the standard deviation of the <code>00</code> count is <code>√(shots × p × (1−p)) ≈ 22</code>. The code divides the difference between the observed count and 1,000 by this value. A deviation of at most three standard deviations is compatible with the expected 50/50 split; it is not proof of exact equality. The check <code>n00 + n11 == shots</code> also verifies that no <code>01</code> or <code>10</code> outcomes appeared.</p>
+
+  <h2>Run it in Colab</h2>
+  <p>Open the notebook, run the installation cell, then run the remaining cells. If CUDA-Q had already been imported in the session, restart the runtime after installation and continue from the import cell. The simulator runs on the CPU; this is a demonstration of a quantum circuit and its measurement statistics, not a speed comparison with classical computing. See NVIDIA’s <a href="https://nvidia.github.io/cuda-quantum/latest/using/quick_start.html" target="_blank" rel="noreferrer">CUDA-Q quick start</a> and <a href="https://nvidia.github.io/cuda-quantum/latest/using/basics/run_kernel.html" target="_blank" rel="noreferrer">kernel execution guide</a>.</p>
   <nav class="gs-next-article" aria-label="Series navigation"><p><a href="quantum-computing.html">Back to Quantum Computing</a></p></nav>
 </main>
 <footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
