@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A First Quantum Circuit with CUDA-Q | FluidGravity Accelerations</title>
+  <meta name="description" content="Prepare and measure a two-qubit Bell state with CUDA-Q on a CPU simulator in Google Colab.">
+  <meta name="keywords" content="Quantum Computing, CUDA-Q, quantum circuit, Bell state, qubits, simulator, Python">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fft-series.css">
+  <style>
+    .quantum-article h2 { color:#ffe13b; }
+    .quantum-article .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .quantum-article .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; }
+  </style>
+  <link rel="stylesheet" href="assets/post-visits-v3.css">
+  <script defer src="assets/post-visits-v4.js"></script>
+  <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/cudaq-first-circuit.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="quantum-article-page">
+<header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a><a class="nav-email" href="mailto:fluidgravityaccelerations@gmail.com">fluidgravityaccelerations@gmail.com</a></nav>
+</header>
+<main class="fft-article quantum-article">
+  <p><a href="articles.html">Articles</a> / <a href="quantum-computing.html">Quantum Computing</a></p>
+  <h1>A First Quantum Circuit with CUDA-Q</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Quantum%20Computing">Quantum Computing</a><a href="articles.html?tag=CUDA-Q">CUDA-Q</a><a href="articles.html?tag=Quantum%20algorithms">Quantum algorithms</a><a href="articles.html?tag=Qubits">Qubits</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/cudaq-first-circuit.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Fcudaq-first-circuit.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/cudaq-bell-state.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+  <h2>Goal</h2>
+  <p>This short example prepares a two-qubit Bell state and measures it using CUDA-Q’s CPU simulator. It introduces a quantum register, two familiar gates, and repeated measurement without requiring a GPU or access to quantum hardware.</p>
+  <h2>The circuit</h2>
+  <p>CUDA-Q starts both qubits in <code>|0⟩</code>. A Hadamard gate, <code>h</code>, creates an equal superposition on the first qubit. A controlled-X gate, <code>x.ctrl</code>, flips the second qubit when the first is 1. The resulting state is <code>(|00⟩ + |11⟩)/√2</code>: the two qubits are correlated, so an ideal measurement gives either <code>00</code> or <code>11</code>, each with probability one half.</p>
+  <h2>Run it</h2>
+  <p>The notebook installs CUDA-Q with <code>%pip install cudaq</code> and selects the <code>qpp-cpu</code> simulator explicitly. Run the cells in order. The final cell samples 2,000 measurements and prints the counts. Small differences from a 50/50 split are expected because the outcomes are sampled.</p>
+  <p>This is a circuit demonstration, not a performance comparison. The simulator runs on the CPU and the notebook does not submit work to a quantum processor. See the <a href="https://nvidia.github.io/cuda-quantum/latest/using/quick_start.html" target="_blank" rel="noreferrer">CUDA-Q quick start</a> and the documentation for <a href="https://nvidia.github.io/cuda-quantum/latest/using/basics/run_kernel.html" target="_blank" rel="noreferrer"><code>sample</code></a> for more detail.</p>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="quantum-computing.html">Back to Quantum Computing</a></p></nav>
+</main>
+<footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
+</body>
+</html>
