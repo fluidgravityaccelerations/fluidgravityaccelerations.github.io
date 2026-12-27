@@ -36,21 +36,25 @@
 
   <h2>What does it mean to prepare a qubit?</h2>
   <p>A classical bit is either 0 or 1. An ideal qubit can be in a state <code>|ψ⟩ = α|0⟩ + β|1⟩</code>, where <code>α</code> and <code>β</code> are complex amplitudes and <code>|α|² + |β|² = 1</code>. A measurement in the computational basis returns 0 with probability <span class="nowrap"><code>|α|²</code></span> or 1 with probability <span class="nowrap"><code>|β|²</code></span>; a single measurement does not reveal both amplitudes.</p>
-  <p>To <em>prepare</em> a qubit means to initialize it in a specified state before applying gates. In this simulator, <code>cudaq.qvector(2)</code> creates two qubits in the known starting state <code>|00⟩</code>. This is a product state, not an entangled state. If both qubits were measured immediately in the computational basis, the result would be <code>00</code> with probability 1. The circuit has not yet created the Bell-state correlations. A physical device must reset or otherwise initialize its qubits to the same starting state; the simulator makes that ideal starting condition explicit.</p>
+  <p>To <em>prepare</em> a qubit means to initialize it in a specified state before applying gates. In this simulator, <code>cudaq.qvector(2)</code> creates two qubits in the known starting state <code>|00⟩</code>. This is a product state, not an entangled state. If both qubits were measured immediately in the computational basis, the result would be <code>00</code> with probability 1. A physical device must reset or otherwise initialize its qubits to the same starting state; the simulator makes that ideal starting condition explicit.</p>
 
   <h2>Deriving the circuit with matrices</h2>
   <p>A quantum gate is a matrix that transforms the column vector of a state. The Hadamard gate is</p>
   <pre class="matrix">H = (1/√2) [[ 1,  1 ],
              [ 1, -1 ]]</pre>
-  <p>Starting from <code>|0⟩ = [1, 0]ᵀ</code>, matrix multiplication gives <code>H|0⟩ = [1/√2, 1/√2]ᵀ</code>, or <code>(|0⟩ + |1⟩)/√2</code>. If we measure immediately in the computational basis, 0 and 1 each occur with probability 1/2. Hadamard does not perform an ordinary random draw: it creates a coherent superposition, whose relative phase can affect later gates. For comparison, <code>H|1⟩ = (|0⟩ − |1⟩)/√2</code>. Measuring this state immediately also gives 0 and 1 with equal probability, but its relative minus sign makes it a different quantum state.</p>
-  <p>For two qubits, the state is a four-component column vector, using the basis order <code>(|00⟩, |01⟩, |10⟩, |11⟩)</code>. Applying Hadamard to qubit 0 means applying <code>H</code> to that qubit and the identity matrix <code>I</code> to qubit 1. The combined operator is the tensor product <code>H ⊗ I</code>, a 4 × 4 matrix. It still multiplies a state vector; this is not matrix-by-matrix multiplication:</p>
+  <p>The matrix above acts on either computational-basis state. With <code>|0⟩ = [1, 0]ᵀ</code> and <code>|1⟩ = [0, 1]ᵀ</code>, the two products are</p>
+  <pre class="matrix">H|0⟩ = (1/√2) [[1,  1], [1, -1]] [1, 0]ᵀ = (1/√2) [1,  1]ᵀ = (|0⟩ + |1⟩)/√2
+H|1⟩ = (1/√2) [[1,  1], [1, -1]] [0, 1]ᵀ = (1/√2) [1, -1]ᵀ = (|0⟩ − |1⟩)/√2</pre>
+  <p>For either input, an immediate measurement in the computational basis gives 0 and 1 with probability 1/2. Hadamard does not perform an ordinary random draw: it creates a coherent superposition. The minus sign in the second output is a relative phase, which can change the result of later gates even though the immediate measurement probabilities are the same.</p>
+  <p>Now apply the Hadamard operation to qubit 0 only. Qubit 1 is left unchanged. The identity matrix <code>I = [[1,0],[0,1]]</code> represents “leave this qubit as it is.” Because the register contains two qubits, its state vector has four components, one for each basis state in the order <code>(|00⟩, |01⟩, |10⟩, |11⟩)</code>. The operation “Hadamard on qubit 0, identity on qubit 1” is written <code>H ⊗ I</code>. The symbol <code>⊗</code> means tensor product: it combines the two 2 × 2 single-qubit matrices into one 4 × 4 matrix. That 4 × 4 matrix then multiplies the register’s 4 × 1 state vector:</p>
   <pre class="matrix">H ⊗ I = (1/√2) [[ 1,  0,  1,  0 ],
                  [ 0,  1,  0,  1 ],
                  [ 1,  0, -1,  0 ],
                  [ 0,  1,  0, -1 ]]</pre>
-  <p>The starting state <code>|00⟩</code> is the column vector <code>[1, 0, 0, 0]ᵀ</code>. The multiplication is therefore</p>
+  <p>The initial two-qubit state <code>|00⟩</code> is represented by <code>[1, 0, 0, 0]ᵀ</code>. This means its amplitude is 1 for the basis state <code>|00⟩</code> and 0 for the other three basis states. It does <em>not</em> mean that the ket <code>|00⟩</code> is the scalar number 1. After applying <code>H ⊗ I</code>, the result is</p>
   <pre class="matrix">(H ⊗ I) [1, 0, 0, 0]ᵀ = (1/√2) [1, 0, 1, 0]ᵀ
                        = (|00⟩ + |10⟩)/√2</pre>
+  <p>Read the four output components in the stated basis order: the amplitudes are <code>1/√2</code> for <code>|00⟩</code>, 0 for <code>|01⟩</code>, <code>1/√2</code> for <code>|10⟩</code>, and 0 for <code>|11⟩</code>. The measurement probabilities are the squared magnitudes: 1/2, 0, 1/2, and 0. In plain language, qubit 0 is in an equal superposition of 0 and 1, while qubit 1 remains 0. Hadamard has not picked a classical random bit; it has prepared a coherent superposition. If the pair is measured now, the observed result is `00` or `10`, each half the time in the ideal model. The next CNOT gate changes `10` into `11`, producing the Bell state described below.</p>
   <p>The controlled-X gate (CNOT) has the matrix</p>
   <pre class="matrix">CNOT = [[ 1, 0, 0, 0 ],
         [ 0, 1, 0, 0 ],
