@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From Travel Time to the Eikonal Equation | FluidGravity Accelerations</title>
-  <meta name="description" content="Derive the Eikonal equation from a continuous minimum-travel-time problem, and see how it relates to graph shortest-path methods such as Dijkstra's algorithm.">
+  <meta name="description" content="Derive the Eikonal equation from the problem of reaching a target set in minimum travel time through a spatially varying speed field.">
   <meta name="keywords" content="Eikonal equation, Fast Marching, shortest paths, path planning, numerical methods, Hamilton-Jacobi equation">
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
@@ -41,9 +41,9 @@
   <p>Given a traversable region \(\Omega\), a starting point \(\mathbf{x}_0\in\Omega\), and a set of acceptable destinations \(\Gamma\subset\overline{\Omega}\), we want to travel from \(\mathbf{x}_0\) to any point \(\mathbf{y}\in\Gamma\) in the least possible time. The destination is not specified in advance: we choose the point of \(\Gamma\) that gives the smallest travel time. At each position \(\mathbf{x}\), the local isotropic speed is \(c(\mathbf{x})>0\). “Isotropic” means that speed depends on position but not on direction. A route can be longer in distance yet take less time if it avoids a sufficiently slow region.</p>
   <p>Parameterize a candidate path by \(\mathbf{r}(s)\), with \(s\in[0,1]\). Here \(s\) is only a path parameter; it is not physical time. The length of a small path segment is \(\lVert\mathbf{r}'(s)\rVert ds\), so its travel time is that length divided by the local speed. The total travel time is</p>
   <div class="equation">\[\mathcal T[\mathbf r]=\int_0^1 \frac{\lVert\mathbf r'(s)\rVert}{c(\mathbf r(s))}\,ds.\]</div>
-  <p>For any starting position \(\mathbf{x}\in\Omega\), define the minimum remaining travel time to the target by</p>
-  <div class="equation">\[U(\mathbf{x})=\inf_{\substack{\mathbf r(0)=\mathbf{x}\\ \mathbf r(1)=\mathbf{y},\;\mathbf{y}\in\Gamma}}\;\mathcal T[\mathbf r], \qquad U(\mathbf{x})=0\quad\text{for }\mathbf{x}\in\Gamma.\]</div>
-  <p>The infimum is taken over paths that stay in the traversable region. This definition makes \(U\) an arrival-time field: every point is assigned the least time needed to reach the target.</p>
+  <p>For each possible starting position \(\mathbf{x}\in\Omega\), let \(U(\mathbf{x})\) be the least time needed to reach any acceptable destination in \(\Gamma\). Thus \(U\) assigns to every starting point its minimum travel time to the target set. We obtain this value by minimizing the path-time functional over all admissible paths that remain in \(\Omega\), start at \(\mathbf{x}\), and end at some \(\mathbf{y}\in\Gamma\):</p>
+  <div class="equation">\[U(\mathbf{x})=\inf_{\substack{\mathbf r(0)=\mathbf{x},\;\mathbf r(1)=\mathbf{y}\\ \mathbf{y}\in\Gamma,\;\mathbf r(s)\in\overline{\Omega}\ (0\le s\le1)}}\;\mathcal T[\mathbf r].\]</div>
+  <p>At any point already in the target set, no travel is needed, so \(U(\mathbf{y})=0\) for \(\mathbf{y}\in\Gamma\). The field \(U\) is therefore an arrival-time field over the domain.</p>
   <figure class="eikonal-figure">
     <img src="assets/eikonal-path-cost.svg" alt="A starting point and target connected by two candidate paths. The shorter direct path crosses a low-speed region; a longer detour avoids it, illustrating that minimum distance and minimum travel time need not be the same.">
     <figcaption>Travel time accumulates as distance divided by local speed. The shortest geometric path need not minimize the integral when the speed varies in space.</figcaption>
@@ -73,15 +73,10 @@
   <p>The equation assumes \(c>0\) in the region where it is solved. A wall is better represented as an excluded obstacle or as part of the domain boundary; setting \(c=0\) directly makes the slowness \(1/c\) singular. The numerical method must also prevent paths from crossing blocked cells.</p>
   <p>The smooth derivation above is local. Globally, two or more routes can have the same minimum time, and the arrival-time field can then have a corner or ridge where it is not differentiable. At such a point there is no single classical gradient, so the PDE cannot be imposed there by simply evaluating its derivatives. The viscosity-solution framework gives a generalized meaning to the equation: it tests the solution locally against smooth functions and uses the resulting inequalities to select the physically relevant arrival-time field. Fast Marching methods use an upwind discretization and a causal ordering to approximate this solution on a grid.</p>
 
-  <h2>How this relates to Dijkstra</h2>
-  <p>Dijkstra’s algorithm solves a shortest-path problem on a graph with nonnegative edge costs. The Eikonal formulation describes a continuous domain with a spatial speed field. A grid-based Fast Marching method discretizes that continuous problem and updates neighboring grid values according to a local approximation of the PDE. Both are driven by a minimum-cost principle, but Dijkstra and Fast Marching are different algorithms with different state spaces and update rules.</p>
-  <p>This distinction gives a useful route through shortest-path methods: first understand a graph problem such as Dijkstra, then compare it with a continuous travel-time model and its PDE solver. The collection page <a href="shortest-paths.html">Shortest Paths and Path Planning</a> will group these related approaches.</p>
-
   <h2>References</h2>
   <ol>
     <li>J. A. Sethian, “A fast marching level set method for monotonically advancing fronts,” <em>Proceedings of the National Academy of Sciences</em>, 93(4), 1591–1595 (1996). <a href="https://doi.org/10.1073/pnas.93.4.1591" target="_blank" rel="noreferrer">doi:10.1073/pnas.93.4.1591</a>.</li>
     <li>J. A. Sethian, “Fast Marching Methods,” <em>SIAM Review</em>, 41(2), 199–235 (1999). <a href="https://doi.org/10.1137/S0036144598347059" target="_blank" rel="noreferrer">doi:10.1137/S0036144598347059</a>.</li>
-    <li>E. W. Dijkstra, “A note on two problems in connexion with graphs,” <em>Numerische Mathematik</em>, 1, 269–271 (1959). <a href="https://doi.org/10.1007/BF01386390" target="_blank" rel="noreferrer">doi:10.1007/BF01386390</a>.</li>
   </ol>
   <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
 </main>
