@@ -70,7 +70,9 @@
   <div class="equation">\[\boxed{\frac{d\mathbf r}{d\tau}=-c(\mathbf r)^2\nabla U(\mathbf r),\qquad \mathbf r(0)=\mathbf x_0.}\]</div>
   <p>Integrate this ODE from the chosen starting point \(\mathbf x_0\) and stop when the path reaches \(\Gamma\). Along the path,</p>
   <div class="equation">\[\frac{d}{d\tau}U(\mathbf r(\tau))=\nabla U\cdot\frac{d\mathbf r}{d\tau}=-c^2\lVert\nabla U\rVert^2=-1.\]</div>
-  <p>Thus the remaining travel time decreases at one unit per unit of elapsed time, and the path reaches the target after \(\tau=U(\mathbf x_0)\). In practice, a numerical method such as Fast Marching first computes \(U\) on a grid; the ODE then follows the minimum-time path from the selected start to the target. The Eikonal equation gives the travel-time field, and this ODE extracts a path from it.</p>
+  <p>To see when the path arrives, call its arrival time \(T\). Integrating the previous identity from \(\tau=0\) to \(\tau=T\) gives</p>
+  <div class="equation">\[U(\mathbf r(T))-U(\mathbf x_0)=-T.\]</div>
+  <p>At arrival, \(\mathbf r(T)\in\Gamma\), and the definition of \(U\) gives \(U=0\) on the target. Therefore \(0-U(\mathbf x_0)=-T\), so \(T=U(\mathbf x_0)\). In words, the value of the travel-time field at the starting point is exactly the elapsed time along this optimal path. In practice, a numerical method such as Fast Marching first computes \(U\) on a grid; the ODE then follows the minimum-time path from the selected start to the target.</p>
 
   <h2>References</h2>
   <ol>
