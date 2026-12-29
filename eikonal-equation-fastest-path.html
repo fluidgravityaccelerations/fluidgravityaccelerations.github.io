@@ -50,9 +50,10 @@
   </figure>
 
   <h2>One local step gives the Eikonal equation</h2>
-  <p>At a point \(\mathbf{x}\) away from the target, take a small step of length \(h\) in a unit direction \(\mathbf e\). For small enough \(h\), approximate the speed along this step by \(c(\mathbf{x})\). The dynamic-programming principle says that an optimal route consists of this first step followed by an optimal route from the new point:</p>
+  <p>Start at \(\mathbf{x}\) and consider the first short segment of a route. Let \(\mathbf e\) be its unit direction and \(h\) its length. The length is fixed, but its orientation is not: we must choose \(\mathbf e\) to minimize the total travel time. Over this short segment, approximate the speed by its value at the starting point, \(c(\mathbf{x})\). The time spent on the segment is then approximately \(h/c(\mathbf{x})\).</p>
+  <p>After the first segment, the route is at \(\mathbf{x}+h\mathbf e\). The least possible time from there to \(\Gamma\) is already represented by \(U(\mathbf{x}+h\mathbf e)\). This is the dynamic-programming principle, also called Bellman’s principle of optimality: the remainder of an optimal route must itself be optimal from the new point. Otherwise, replacing that remainder with a faster route would make the complete route faster, contradicting the assumption that it was optimal. We therefore choose the first direction while using \(U\) for the best possible continuation:</p>
   <div class="equation">\[U(\mathbf{x})=\min_{\lVert\mathbf e\rVert=1}\left[\frac{h}{c(\mathbf{x})}+U(\mathbf{x}+h\mathbf e)\right]+o(h).\]</div>
-  <p>The minimization matters: the traveler chooses the direction that gives the least total remaining time. If \(U\) is differentiable at \(\mathbf{x}\), expand the second term for small \(h\):</p>
+  <p>If \(U\) is differentiable at \(\mathbf{x}\), expand the continuation time to first order in \(h\):</p>
   <div class="equation">\[U(\mathbf{x}+h\mathbf e)=U(\mathbf{x})+h\,\nabla U(\mathbf{x})\cdot\mathbf e+o(h).\]</div>
   <p>Substitute this expansion, cancel \(U(\mathbf{x})\), divide by \(h\), and let \(h\) approach zero:</p>
   <div class="equation">\[0=\min_{\lVert\mathbf e\rVert=1}\left[\frac{1}{c(\mathbf{x})}+\nabla U(\mathbf{x})\cdot\mathbf e\right].\]</div>
@@ -60,18 +61,16 @@
   <div class="equation">\[\boxed{\lVert\nabla U(\mathbf{x})\rVert=\frac{1}{c(\mathbf{x})}}\qquad\text{or equivalently}\qquad\boxed{c(\mathbf{x})\,\lVert\nabla U(\mathbf{x})\rVert=1.}\]</div>
   <p>This is the Eikonal equation for the arrival time. Its dimensions are consistent: \(U\) has units of time, so \(\lVert\nabla U\rVert\) has units of time per distance, the same as \(1/c\).</p>
 
-  <h2>Reading the gradient and recovering a path</h2>
-  <p>At a point where \(U\) is differentiable and the optimal direction is unique, the gradient \(\nabla U\) points toward increasing arrival time. Travel time falls as we move toward the target, so the local unit direction of an optimal path is the negative normalized gradient:</p>
+  <h2>Recovering the minimum-time path</h2>
+  <p>At a point where \(U\) is differentiable and the optimal direction is unique, the locally optimal unit direction is</p>
   <div class="equation">\[\mathbf e_{\star}(\mathbf{x})=-\frac{\nabla U(\mathbf{x})}{\lVert\nabla U(\mathbf{x})\rVert}.\]</div>
-  <p>If we parameterize the path by physical time \(\tau\), its velocity is \(d\mathbf r/d\tau=c(\mathbf r)\mathbf e_{\star}\). The direction comes from the arrival-time field; the speed magnitude is the prescribed local speed \(c\). This distinction avoids treating the arbitrary path parameter \(s\) as if it were time.</p>
-  <figure class="eikonal-figure">
-    <img src="assets/eikonal-gradient.svg" alt="Concentric equal-arrival-time contours around a target. At a point on one contour, the gradient points outward toward larger arrival time and its negative points inward along the optimal direction toward the target.">
-    <figcaption>For constant speed, equal-arrival-time contours are circles. The gradient is normal to these contours; the negative gradient points toward decreasing arrival time and the target.</figcaption>
-  </figure>
-
-  <h2>Obstacles and nonsmooth arrival-time fields</h2>
-  <p>The equation assumes \(c>0\) in the region where it is solved. A wall is better represented as an excluded obstacle or as part of the domain boundary; setting \(c=0\) directly makes the slowness \(1/c\) singular. The numerical method must also prevent paths from crossing blocked cells.</p>
-  <p>The smooth derivation above is local. Globally, two or more routes can have the same minimum time, and the arrival-time field can then have a corner or ridge where it is not differentiable. At such a point there is no single classical gradient, so the PDE cannot be imposed there by simply evaluating its derivatives. The viscosity-solution framework gives a generalized meaning to the equation: it tests the solution locally against smooth functions and uses the resulting inequalities to select the physically relevant arrival-time field. Fast Marching methods use an upwind discretization and a causal ordering to approximate this solution on a grid.</p>
+  <p>Now parameterize the path by physical time \(\tau\). The traveler moves at the prescribed speed \(c\), in direction \(\mathbf e_{\star}\). Therefore the path satisfies</p>
+  <div class="equation">\[\frac{d\mathbf r}{d\tau}=c(\mathbf r)\,\mathbf e_{\star}(\mathbf r)=-c(\mathbf r)\frac{\nabla U(\mathbf r)}{\lVert\nabla U(\mathbf r)\rVert}.\]</div>
+  <p>The Eikonal equation gives \(\lVert\nabla U\rVert=1/c\). Substituting this relation into the path equation yields a simpler ordinary differential equation:</p>
+  <div class="equation">\[\boxed{\frac{d\mathbf r}{d\tau}=-c(\mathbf r)^2\nabla U(\mathbf r),\qquad \mathbf r(0)=\mathbf x_0.}\]</div>
+  <p>Integrate this ODE from the chosen starting point \(\mathbf x_0\) and stop when the path reaches \(\Gamma\). Along the path,</p>
+  <div class="equation">\[\frac{d}{d\tau}U(\mathbf r(\tau))=\nabla U\cdot\frac{d\mathbf r}{d\tau}=-c^2\lVert\nabla U\rVert^2=-1.\]</div>
+  <p>Thus the remaining travel time decreases at one unit per unit of elapsed time, and the path reaches the target after \(\tau=U(\mathbf x_0)\). In practice, a numerical method such as Fast Marching first computes \(U\) on a grid; the ODE then follows the minimum-time path from the selected start to the target. The Eikonal equation gives the travel-time field, and this ODE extracts a path from it.</p>
 
   <h2>References</h2>
   <ol>
