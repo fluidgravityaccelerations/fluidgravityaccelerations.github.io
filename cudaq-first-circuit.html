@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A First Quantum Circuit with CUDA-Q | FluidGravity Accelerations</title>
-  <meta name="description" content="Prepare and measure a two-qubit Bell state with CUDA-Q on a CPU simulator in Google Colab.">
+  <title>A First Quantum Circuit with CUDA-Q: Creating Entanglement | FluidGravity Accelerations</title>
+  <meta name="description" content="Create a Bell state and observe quantum entanglement with CUDA-Q on a CPU simulator.">
   <meta name="keywords" content="Quantum Computing, CUDA-Q, quantum circuit, Bell state, qubits, simulator, Python">
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
@@ -27,7 +27,7 @@
 </header>
 <main class="fft-article quantum-article">
   <p><a href="articles.html">Articles</a> / <a href="quantum-computing.html">Quantum Computing</a></p>
-  <h1>A First Quantum Circuit with CUDA-Q</h1>
+  <h1>A First Quantum Circuit with CUDA-Q: Creating Entanglement</h1>
   <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Quantum%20Computing">Quantum Computing</a><a href="articles.html?tag=CUDA-Q">CUDA-Q</a><a href="articles.html?tag=Quantum%20algorithms">Quantum algorithms</a><a href="articles.html?tag=Qubits">Qubits</a></nav>
   <p class="post-visits" data-post-visits data-counter-path="/cudaq-first-circuit.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Fcudaq-first-circuit.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Fcudaq-first-circuit.html">Counter help</a></p>
   <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/cudaq-bell-state.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
@@ -74,8 +74,6 @@ H|1⟩ = (1/√2) [[1,  1], [1, -1]] [0, 1]ᵀ = (1/√2) [1, -1]ᵀ = (|0⟩ �
   <p><strong>Take measurements.</strong> <code>cudaq.sample(bell_state, shots_count=shots)</code> asks the simulator for 2,000 measurement shots. The table prints each outcome’s exact probability, its integer count, and its measured fraction <code>count / shots</code>. The fractions fluctuate around the theoretical values because sampling is random.</p>
   <p><strong>Check the fluctuation.</strong> For <code>p = 1/2</code> and 2,000 independent shots, the standard deviation of the <code>00</code> count is <code>√(shots × p × (1−p)) ≈ 22</code>. The code divides the difference between the observed count and 1,000 by this value. A deviation of at most three standard deviations is compatible with the expected 50/50 split; it is not proof of exact equality. The check <code>n00 + n11 == shots</code> also verifies that no <code>01</code> or <code>10</code> outcomes appeared.</p>
 
-  <h2>Run it in Colab</h2>
-  <p>Open the notebook, run the installation cell, then run the remaining cells. If CUDA-Q had already been imported in the session, restart the runtime after installation and continue from the import cell. The simulator runs on the CPU; this is a demonstration of a quantum circuit and its measurement statistics, not a speed comparison with classical computing. See NVIDIA’s <a href="https://nvidia.github.io/cuda-quantum/latest/using/quick_start.html" target="_blank" rel="noreferrer">CUDA-Q quick start</a> and <a href="https://nvidia.github.io/cuda-quantum/latest/using/basics/run_kernel.html" target="_blank" rel="noreferrer">kernel execution guide</a>.</p>
   <nav class="gs-next-article" aria-label="Series navigation"><p><a href="quantum-computing.html">Back to Quantum Computing</a></p></nav>
 </main>
 <footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>

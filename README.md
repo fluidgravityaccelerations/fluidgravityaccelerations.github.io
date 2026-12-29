@@ -8,7 +8,7 @@ Static GitHub Pages site. Publish the contents of this folder at the root of the
 - `documents.html` — book chapters and comments through Utterances.
 - `videos.html` — YouTube series.
 - `articles.html` — searchable article list.
-- `fft-based-algorithms.html` and `linear-algebra.html` — article collections.
+- `fft-based-algorithms.html`, `linear-algebra.html`, and `shortest-paths.html` — article collections.
 - `ray-tracing-with-mitsuba.html` — Mitsuba article sequence.
 - `products.html` — downloadable software previews.
 
