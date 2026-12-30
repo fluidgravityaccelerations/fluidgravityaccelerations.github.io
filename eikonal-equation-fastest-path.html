@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Travel Time to the Eikonal Equation | FluidGravity Accelerations</title>
+  <meta name="description" content="Derive the Eikonal equation from the problem of reaching a target set in minimum travel time through a spatially varying speed field.">
+  <meta name="keywords" content="Eikonal equation, Fast Marching, shortest paths, path planning, numerical methods, Hamilton-Jacobi equation">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fft-series.css">
+  <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="stylesheet" href="assets/post-visits-v3.css">
+  <script defer src="assets/post-visits-v5.js"></script>
+  <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/eikonal-equation-fastest-path.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
+  <style>
+    .eikonal-page .fft-article h2 { color:#ffe13b; }
+    .eikonal-page .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .eikonal-page .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; text-decoration:none; }
+    .eikonal-page .eikonal-figure { margin:1.5rem 0; }
+    .eikonal-page .eikonal-figure img { display:block; width:100%; height:auto; border:1px solid rgba(135,167,196,.35); border-radius:12px; background:#0b1524; }
+    .eikonal-page .eikonal-figure figcaption { margin-top:.65rem; color:var(--muted); font-size:.94rem; line-height:1.55; }
+    .eikonal-page .equation { overflow-x:auto; margin:1.1rem 0; padding:.75rem 1rem; border-left:3px solid #ffe13b; background:rgba(255,225,59,.055); }
+    .eikonal-page .equation + p { margin-top:.8rem; }
+    .eikonal-page .note { padding:.85rem 1rem; border-left:3px solid var(--cyan); background:rgba(98,175,202,.07); }
+  </style>
+</head>
+<body class="eikonal-page">
+<header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a><a class="nav-email" href="mailto:fluidgravityaccelerations@gmail.com">fluidgravityaccelerations@gmail.com</a></nav>
+</header>
+<main class="fft-article">
+  <p><a href="articles.html">Articles</a> / <a href="shortest-paths.html">Shortest Paths and Path Planning</a></p>
+  <h1>From Travel Time to the Eikonal Equation</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Eikonal%20equation">Eikonal equation</a><a href="articles.html?tag=Fast%20Marching">Fast Marching</a><a href="articles.html?tag=Path%20planning">Path planning</a><a href="articles.html?tag=Numerical%20methods">Numerical methods</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/eikonal-equation-fastest-path.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-equation-fastest-path.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-equation-fastest-path.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Feikonal-equation-fastest-path.html">Counter help</a></p>
+
+  <h2>The continuous shortest-path problem</h2>
+  <p>Given a traversable region \(\Omega\), a starting point \(\mathbf{x}_0\in\Omega\), and a set of acceptable destinations \(\Gamma\subset\overline{\Omega}\), we want to travel from \(\mathbf{x}_0\) to any point \(\mathbf{y}\in\Gamma\) in the least possible time. The destination is not specified in advance: we choose the point of \(\Gamma\) that gives the smallest travel time. At each position \(\mathbf{x}\), the local isotropic speed is \(c(\mathbf{x})>0\). “Isotropic” means that speed depends on position but not on direction. A route can be longer in distance yet take less time if it avoids a sufficiently slow region.</p>
+  <p>Parameterize a candidate path by \(\mathbf{r}(s)\), with \(s\in[0,1]\). Here \(s\) is only a path parameter; it is not physical time. The length of a small path segment is \(\lVert\mathbf{r}'(s)\rVert ds\), so its travel time is that length divided by the local speed. The total travel time is</p>
+  <div class="equation">\[\mathcal T[\mathbf r]=\int_0^1 \frac{\lVert\mathbf r'(s)\rVert}{c(\mathbf r(s))}\,ds.\]</div>
+  <p>For each possible starting position \(\mathbf{x}\in\Omega\), let \(U(\mathbf{x})\) be the least time needed to reach any acceptable destination in \(\Gamma\). Thus \(U\) assigns to every starting point its minimum travel time to the target set. We obtain this value by minimizing the path-time functional over all admissible paths that remain in \(\Omega\), start at \(\mathbf{x}\), and end at some \(\mathbf{y}\in\Gamma\):</p>
+  <div class="equation">\[U(\mathbf{x})=\inf_{\substack{\mathbf r(0)=\mathbf{x},\;\mathbf r(1)=\mathbf{y}\\ \mathbf{y}\in\Gamma,\;\mathbf r(s)\in\overline{\Omega}\ (0\le s\le1)}}\;\mathcal T[\mathbf r].\]</div>
+  <p>At any point already in the target set, no travel is needed, so \(U(\mathbf{y})=0\) for \(\mathbf{y}\in\Gamma\). The field \(U\) is therefore an arrival-time field over the domain.</p>
+  <figure class="eikonal-figure">
+    <img src="assets/eikonal-path-cost.svg" alt="A starting point and target connected by two candidate paths. The shorter direct path crosses a low-speed region; a longer detour avoids it, illustrating that minimum distance and minimum travel time need not be the same.">
+    <figcaption>Travel time accumulates as distance divided by local speed. The shortest geometric path need not minimize the integral when the speed varies in space.</figcaption>
+  </figure>
+
+  <h2>One local step gives the Eikonal equation</h2>
+  <p>Start at \(\mathbf{x}\) and consider the first short segment of a route. Let \(\mathbf e\) be its unit direction and \(h\) its length. The length is fixed, but its orientation is not: we must choose \(\mathbf e\) to minimize the total travel time. Over this short segment, approximate the speed by its value at the starting point, \(c(\mathbf{x})\). The time spent on the segment is then approximately \(h/c(\mathbf{x})\).</p>
+  <p>After the first segment, the route is at \(\mathbf{x}+h\mathbf e\). The least possible time from there to \(\Gamma\) is already represented by \(U(\mathbf{x}+h\mathbf e)\). This is the dynamic-programming principle, also called Bellman’s principle of optimality: the remainder of an optimal route must itself be optimal from the new point. Otherwise, replacing that remainder with a faster route would make the complete route faster, contradicting the assumption that it was optimal. We therefore choose the first direction while using \(U\) for the best possible continuation:</p>
+  <div class="equation">\[U(\mathbf{x})=\min_{\lVert\mathbf e\rVert=1}\left[\frac{h}{c(\mathbf{x})}+U(\mathbf{x}+h\mathbf e)\right]+o(h).\]</div>
+  <p>If \(U\) is differentiable at \(\mathbf{x}\), expand the continuation time to first order in \(h\):</p>
+  <div class="equation">\[U(\mathbf{x}+h\mathbf e)=U(\mathbf{x})+h\,\nabla U(\mathbf{x})\cdot\mathbf e+o(h).\]</div>
+  <p>Substitute this expansion, cancel \(U(\mathbf{x})\), divide by \(h\), and let \(h\) approach zero:</p>
+  <div class="equation">\[0=\min_{\lVert\mathbf e\rVert=1}\left[\frac{1}{c(\mathbf{x})}+\nabla U(\mathbf{x})\cdot\mathbf e\right].\]</div>
+  <p>Among all unit directions, the smallest value of \(\nabla U\cdot\mathbf e\) is \(-\lVert\nabla U\rVert\). Therefore</p>
+  <div class="equation">\[\boxed{\lVert\nabla U(\mathbf{x})\rVert=\frac{1}{c(\mathbf{x})}}\qquad\text{or equivalently}\qquad\boxed{c(\mathbf{x})\,\lVert\nabla U(\mathbf{x})\rVert=1.}\]</div>
+  <p>This is the Eikonal equation for the arrival time. Its dimensions are consistent: \(U\) has units of time, so \(\lVert\nabla U\rVert\) has units of time per distance, the same as \(1/c\).</p>
+
+  <h2>Recovering the minimum-time path</h2>
+  <p>At a point where \(U\) is differentiable and the optimal direction is unique, the locally optimal unit direction is</p>
+  <div class="equation">\[\mathbf e_{\star}(\mathbf{x})=-\frac{\nabla U(\mathbf{x})}{\lVert\nabla U(\mathbf{x})\rVert}.\]</div>
+  <p>Now parameterize the path by physical time \(\tau\). The traveler moves at the prescribed speed \(c\), in direction \(\mathbf e_{\star}\). Therefore the path satisfies</p>
+  <div class="equation">\[\frac{d\mathbf r}{d\tau}=c(\mathbf r)\,\mathbf e_{\star}(\mathbf r)=-c(\mathbf r)\frac{\nabla U(\mathbf r)}{\lVert\nabla U(\mathbf r)\rVert}.\]</div>
+  <p>The Eikonal equation gives \(\lVert\nabla U\rVert=1/c\). Substituting this relation into the path equation yields a simpler ordinary differential equation:</p>
+  <div class="equation">\[\boxed{\frac{d\mathbf r}{d\tau}=-c(\mathbf r)^2\nabla U(\mathbf r),\qquad \mathbf r(0)=\mathbf x_0.}\]</div>
+  <p>Integrate this ODE from the chosen starting point \(\mathbf x_0\) and stop when the path reaches \(\Gamma\). Along the path,</p>
+  <div class="equation">\[\frac{d}{d\tau}U(\mathbf r(\tau))=\nabla U\cdot\frac{d\mathbf r}{d\tau}=-c^2\lVert\nabla U\rVert^2=-1.\]</div>
+  <p>To see when the path arrives, call its arrival time \(T\). Integrating the previous identity from \(\tau=0\) to \(\tau=T\) gives</p>
+  <div class="equation">\[U(\mathbf r(T))-U(\mathbf x_0)=-T.\]</div>
+  <p>At arrival, \(\mathbf r(T)\in\Gamma\), and the definition of \(U\) gives \(U=0\) on the target. Therefore \(0-U(\mathbf x_0)=-T\), so \(T=U(\mathbf x_0)\). In words, the value of the travel-time field at the starting point is exactly the elapsed time along this optimal path. In practice, a numerical method such as Fast Marching first computes \(U\) on a grid; the ODE then follows the minimum-time path from the selected start to the target.</p>
+
+  <h2>References</h2>
+  <ol>
+    <li>J. A. Sethian, “A fast marching level set method for monotonically advancing fronts,” <em>Proceedings of the National Academy of Sciences</em>, 93(4), 1591–1595 (1996). <a href="https://doi.org/10.1073/pnas.93.4.1591" target="_blank" rel="noreferrer">doi:10.1073/pnas.93.4.1591</a>.</li>
+    <li>J. A. Sethian, “Fast Marching Methods,” <em>SIAM Review</em>, 41(2), 199–235 (1999). <a href="https://doi.org/10.1137/S0036144598347059" target="_blank" rel="noreferrer">doi:10.1137/S0036144598347059</a>.</li>
+  </ol>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
+</main>
+<footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
+</body>
+</html>

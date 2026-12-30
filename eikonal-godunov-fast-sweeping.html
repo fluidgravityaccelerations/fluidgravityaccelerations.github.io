@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Godunov Updates and Fast Sweeping for the 2D Eikonal Equation | FluidGravity Accelerations</title>
+  <meta name="description" content="A readable two-dimensional Eikonal solver: derive the first-order Godunov update, apply four fast-sweeping directions, and compare with an exact travel-time field.">
+  <meta name="keywords" content="Eikonal equation, Godunov scheme, Fast Sweeping, shortest paths, travel time, numerical methods">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fft-series.css">
+  <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="stylesheet" href="assets/post-visits-v3.css">
+  <script defer src="assets/post-visits-v5.js"></script>
+  <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/eikonal-godunov-fast-sweeping.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
+  <style>
+    .eikonal-page .fft-article h2 { color:#ffe13b; }
+    .eikonal-page .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .eikonal-page .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; text-decoration:none; }
+    .eikonal-page .equation { overflow-x:auto; margin:1.1rem 0; padding:.75rem 1rem; border-left:3px solid #ffe13b; background:rgba(255,225,59,.055); }
+    .eikonal-page .note { padding:.85rem 1rem; border-left:3px solid var(--cyan); background:rgba(98,175,202,.07); }
+    .eikonal-page .eikonal-figure { margin:1.5rem 0; }
+    .eikonal-page .eikonal-figure img { display:block; width:100%; height:auto; border:1px solid rgba(135,167,196,.35); border-radius:12px; background:#fff; }
+    .eikonal-page .eikonal-figure figcaption { margin-top:.65rem; color:var(--muted); font-size:.94rem; line-height:1.55; }
+  </style>
+</head>
+<body class="eikonal-page">
+<header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a><a class="nav-email" href="mailto:fluidgravityaccelerations@gmail.com">fluidgravityaccelerations@gmail.com</a></nav>
+</header>
+<main class="fft-article">
+  <p><a href="articles.html">Articles</a> / <a href="shortest-paths.html">Shortest Paths and Path Planning</a></p>
+  <h1>Godunov Updates and Fast Sweeping for the 2D Eikonal Equation</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Eikonal%20equation">Eikonal equation</a><a href="articles.html?tag=Godunov%20scheme">Godunov scheme</a><a href="articles.html?tag=Fast%20sweeping">Fast sweeping</a><a href="articles.html?tag=Numerical%20methods">Numerical methods</a><a href="articles.html?tag=Path%20planning">Path planning</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/eikonal-godunov-fast-sweeping.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-godunov-fast-sweeping.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-godunov-fast-sweeping.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Feikonal-godunov-fast-sweeping.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/eikonal-godunov-fast-sweeping.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+
+  <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a> and the <a href="eikonal-1d-numerical-solution.html">one-dimensional numerical example</a>. The goal is now to compute a two-dimensional arrival-time field and understand the local update that makes the computation causal.</p>
+
+  <h2>Travel time and slowness</h2>
+  <p>Let \(c(x,y)>0\) be the travel speed. The Eikonal equation for the minimum arrival time \(U(x,y)\) is</p>
+  <div class="equation">\[|\nabla U(x,y)|=s(x,y),\qquad s(x,y)=\frac{1}{c(x,y)}.\]</div>
+  <p>The quantity \(s\) is called <em>slowness</em>: a slower region has larger slowness because each unit of distance takes more time. The notebook uses constant unit speed, so \(s=1\). This lets us compare the computed field with an exact solution while focusing on the numerical method.</p>
+
+  <h2>Build the Godunov update</h2>
+  <p>Use a square grid with spacing \(h\) in both coordinate directions. At node \((i,j)\), take the smaller arrival time among its horizontal neighbors and call it \(a\); take the smaller among its vertical neighbors and call it \(b\). These are the best known arrival times that can send information toward the node.</p>
+  <p>A first-order upwind discretization of the Eikonal equation is</p>
+  <div class="equation">\[\bigl(U_{ij}-a\bigr)_+^2+\bigl(U_{ij}-b\bigr)_+^2=(h s_{ij})^2,\qquad q_+=\max(q,0).\]</div>
+  <p>The positive part \(q_+\) means that a neighbor contributes only when the unknown value is at least as large as that neighbor’s arrival time. This is the upwind condition: information travels from smaller arrival times toward larger ones. The Godunov discretization selects the appropriate one-sided or two-sided contribution instead of taking a centered difference that could use information from the wrong direction.</p>
+  <p>Set \(d=h s_{ij}\), the travel time across one grid interval at the local slowness. If \(|a-b|\ge d\), the larger neighbor cannot contribute to the local equation, so the candidate is</p>
+  <div class="equation">\[U_{ij}^{*}=\min(a,b)+d.\]</div>
+  <p>If \(|a-b|&lt;d\), both directions contribute. Solving the resulting quadratic and choosing its larger root gives</p>
+  <div class="equation">\[U_{ij}^{*}=\frac{a+b+\sqrt{2d^2-(a-b)^2}}{2}.\]</div>
+  <p>Finally, update \(U_{ij}\leftarrow\min(U_{ij},U_{ij}^{*})\). The minimum keeps the arrival time from increasing as better routes are discovered. This two-case formula is the first-order Godunov update used in the notebook.</p>
+
+  <h2>Why sweep in four directions?</h2>
+  <p>In one dimension, information can propagate with a left-to-right pass and a right-to-left pass. In two dimensions, a target can influence a point from any quadrant. Fast Sweeping therefore visits the grid in four orders: increasing \(x\) and \(y\), decreasing \(x\) with increasing \(y\), decreasing both, and increasing \(x\) with decreasing \(y\). Each order lets newly updated values move efficiently across the corresponding quadrant.</p>
+  <p>The notebook repeats these four sweeps until the largest change in the field falls below a tolerance. Target nodes keep their prescribed arrival times. This fixed sweep order is the defining idea of the example; it avoids a priority queue, while the repeated passes handle information arriving from different directions.</p>
+
+  <h2>A two-source example</h2>
+  <p>The domain is \([0,10]\times[0,10]\), with unit speed. The target set contains two point sources: \((2,2)\) has arrival time 1, and \((7,7)\) has arrival time 2. Because the speed is constant, the exact continuous field is the smaller of the two source times plus Euclidean distance:</p>
+  <div class="equation">\[U_{\mathrm{exact}}(x,y)=\min\!\left(1+\sqrt{(x-2)^2+(y-2)^2},\;2+\sqrt{(x-7)^2+(y-7)^2}\right).\]</div>
+  <p>The notebook displays the Godunov solution, the exact field, and their absolute difference. Its first-order grid update approximates circular arrival-time fronts with a finite grid, so a nonzero discretization error is expected. The example reports both the maximum and root-mean-square errors.</p>
+  <figure class="eikonal-figure">
+    <img src="assets/eikonal-godunov-sweeping-results.png" alt="Three panels showing the computed Godunov travel-time field, the exact continuous field for two point sources, and the absolute error. The computed and exact fields are visually close; the difference is largest near the point-source and equal-arrival fronts.">
+    <figcaption>First-order Godunov solution, exact continuous travel-time field, and absolute error for two point targets at unit speed.</figcaption>
+  </figure>
+  <div class="note">This notebook is a readable CPU implementation for learning the update and the sweep order. It uses constant speed and point targets. The same formula accepts a spatially varying slowness field, but obstacles, higher-order updates, and Fast Marching with a priority queue are left out to keep the example focused.</div>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
+</main>
+<footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
+</body>
+</html>

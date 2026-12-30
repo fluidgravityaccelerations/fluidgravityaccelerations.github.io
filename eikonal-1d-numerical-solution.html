@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Numerical Solution of the 1D Eikonal Equation | FluidGravity Accelerations</title>
+  <meta name="description" content="Solve a one-dimensional minimum-travel-time problem with a simple causal grid update and compare it with the exact Eikonal solution.">
+  <meta name="keywords" content="Eikonal equation, one-dimensional, numerical methods, minimum travel time, upwind update, path planning">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fft-series.css">
+  <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="stylesheet" href="assets/post-visits-v3.css">
+  <script defer src="assets/post-visits-v5.js"></script>
+  <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/eikonal-1d-numerical-solution.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
+  <style>
+    .eikonal-page .fft-article h2 { color:#ffe13b; }
+    .eikonal-page .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .eikonal-page .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; text-decoration:none; }
+    .eikonal-page .equation { overflow-x:auto; margin:1.1rem 0; padding:.75rem 1rem; border-left:3px solid #ffe13b; background:rgba(255,225,59,.055); }
+    .eikonal-page .note { padding:.85rem 1rem; border-left:3px solid var(--cyan); background:rgba(98,175,202,.07); }
+  </style>
+</head>
+<body class="eikonal-page">
+<header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a><a class="nav-email" href="mailto:fluidgravityaccelerations@gmail.com">fluidgravityaccelerations@gmail.com</a></nav>
+</header>
+<main class="fft-article">
+  <p><a href="articles.html">Articles</a> / <a href="shortest-paths.html">Shortest Paths and Path Planning</a></p>
+  <h1>A Numerical Solution of the 1D Eikonal Equation</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Eikonal%20equation">Eikonal equation</a><a href="articles.html?tag=Numerical%20methods">Numerical methods</a><a href="articles.html?tag=Path%20planning">Path planning</a><a href="articles.html?tag=Fast%20sweeping">Fast sweeping</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/eikonal-1d-numerical-solution.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-1d-numerical-solution.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-1d-numerical-solution.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Feikonal-1d-numerical-solution.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/eikonal-1d-upwind.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+
+  <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a>. There, the Eikonal equation was derived from the minimum-time problem. Here we solve its simplest numerical example and compare the computed arrival-time field with an exact answer.</p>
+
+  <h2>The one-dimensional problem</h2>
+  <p>Consider the interval \([-1,1]\), with constant travel speed \(c=1\), and let both endpoints be targets: \(\Gamma=\{-1,1\}\). The arrival time \(U(x)\) is the shorter of the distances from \(x\) to either endpoint. The Eikonal equation and target values are</p>
+  <div class="equation">\[|U'(x)|=1,\quad -1&lt;x&lt;1,\qquad U(-1)=U(1)=0.\]</div>
+  <p>Because \(x\) lies between the endpoints, its distance to the left target is \(x-(-1)=x+1\), while its distance to the right target is \(1-x\). At unit speed, travel time equals distance when distance and time use the corresponding units. We choose the smaller of these two arrival times:</p>
+  <div class="equation">\[U(x)=\min\bigl(\underbrace{x+1}_{\text{distance to }-1},\;\underbrace{1-x}_{\text{distance to }1}\bigr)=1-|x|.\]</div>
+  <p>For \(x&lt;0\), the left endpoint is closer; for \(x&gt;0\), the right endpoint is closer. At \(x=0\), both distances are one, so either direction is optimal. The graph rises linearly from zero at each endpoint to one at the center, which gives the triangular shape. It has a corner at \(x=0\), where it is not differentiable. The minimum-time field is understood as the <em>viscosity solution</em>, a generalized solution concept that selects the physically relevant arrival-time field even where a classical derivative is unavailable.</p>
+
+  <h2>From the continuous problem to a grid</h2>
+  <p>Place \(N\) grid points uniformly on the interval, with spacing \(\Delta x=2/(N-1)\). Neighboring points are separated by a distance \(\Delta x\). Since speed is distance divided by time, travel time is distance divided by speed: \(\Delta x/c=\Delta x/1=\Delta x\). In other words, with speed set to one distance unit per time unit, crossing one grid interval takes \(\Delta x\) time units. If \(u_i\) is the numerical arrival time at grid point \(x_i\), a candidate route to that point must come from its left or right neighbor. This gives the local minimum update</p>
+  <div class="equation">\[u_i\leftarrow\min\bigl(u_i,\;u_{i-1}+\Delta x,\;u_{i+1}+\Delta x\bigr).\]</div>
+  <p>The old value \(u_i\) is included so an update can only lower the current estimate. Initialize the left endpoint to zero and all other values to infinity. A left-to-right sweep propagates candidate times from that target. Then set the right endpoint to zero and sweep right-to-left. Taking the minimum lets each grid point select the faster of the two routes.</p>
+  <p>For a concrete example, use \(N=101\), so \(\Delta x=0.02\). During the first sweep, the left endpoint is the only seeded target. The update produces \(u_i^{(L)}=i\Delta x\): a straight ramp from zero at \(x=-1\) to two at \(x=1\). This ramp contains only travel times measured from the left; it has not yet used the right target.</p>
+  <p>Now set the right endpoint value to zero and sweep from right to left. That pass supplies the other candidate, \(u_i^{(R)}=(N-1-i)\Delta x\). At each point, keep the smaller arrival time:</p>
+  <div class="equation">\[u_i=\min\bigl(u_i^{(L)},u_i^{(R)}\bigr)=\min\bigl(i\Delta x,(N-1-i)\Delta x\bigr).\]</div>
+  <p>The result is triangular: travel time grows linearly with distance from either endpoint because the speed is constant, and the two ramps meet at the midpoint. This two-sweep result depends on the simple one-dimensional grid and the edge costs used here; it is not a general multidimensional Eikonal solver.</p>
+
+  <h2>What the notebook shows</h2>
+  <p>The notebook builds the grid, applies the two sweeps, and plots the intermediate and final values against \(1-|x|\). It also reports the maximum absolute difference from the exact solution and prints a validation result. With 101 points on this interval, the grid spacing is 0.02 and the computed values match the exact solution at the grid nodes up to floating-point roundoff.</p>
+  <div class="note">This is a compact illustration of causal minimum-time propagation in one dimension. In higher dimensions, an upwind discretization must combine information from several neighbors, and Fast Marching methods use an ordering that respects causality. Spatially varying speed also changes the local travel costs. Those cases require a more general update and are not implemented in this notebook.</div>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
+</main>
+<footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
+</body>
+</html>
