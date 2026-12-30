@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+<title id="title">Arrival-time contours and the optimal direction</title><desc id="desc">In a constant-speed example, concentric contours mark equal arrival time around the target. At a point on a contour, the gradient points outward toward larger travel time, while the negative gradient points toward the target.</desc>
+<defs><marker id="arrWhite" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><path d="M0,0 L10,4.5 L0,9 Z" fill="#eef5ff"/></marker><marker id="arrGold" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><path d="M0,0 L10,4.5 L0,9 Z" fill="#ffe13b"/></marker></defs>
+<rect width="960" height="430" rx="18" fill="#0b1524"/><text x="42" y="50" fill="#eef5ff" font-family="Arial,sans-serif" font-size="25" font-weight="700">The gradient points uphill in arrival time</text><text x="44" y="82" fill="#aab9ca" font-family="Arial,sans-serif" font-size="17">Schematic for constant speed: contours are circles centered on the target.</text>
+<circle cx="690" cy="245" r="245" fill="none" stroke="#35516d" stroke-width="2"/><circle cx="690" cy="245" r="170" fill="none" stroke="#46708d" stroke-width="2"/><circle cx="690" cy="245" r="95" fill="none" stroke="#55c8e8" stroke-width="2"/>
+<circle cx="690" cy="245" r="19" fill="#ffe13b"/><text x="690" y="294" text-anchor="middle" fill="#eef5ff" font-family="Arial,sans-serif" font-size="19">target Γ</text>
+<circle cx="445" cy="245" r="8" fill="#ff6677"/><text x="445" y="280" text-anchor="middle" fill="#eef5ff" font-family="Arial,sans-serif" font-size="19">point x</text>
+<line x1="435" y1="208" x2="320" y2="208" stroke="#eef5ff" stroke-width="4" marker-end="url(#arrWhite)"/><text x="324" y="184" fill="#eef5ff" font-family="Arial,sans-serif" font-size="18">∇U: larger U</text>
+<line x1="455" y1="326" x2="570" y2="326" stroke="#ffe13b" stroke-width="5" marker-end="url(#arrGold)"/><text x="466" y="362" fill="#ffe13b" font-family="Arial,sans-serif" font-size="18">−∇U: optimal direction to target</text>
+<text x="52" y="390" fill="#aab9ca" font-family="Arial,sans-serif" font-size="17">At smooth points, the gradient is perpendicular to an equal-arrival-time contour.</text>
+</svg>
