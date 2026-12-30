@@ -45,21 +45,27 @@
   <p>The quantity \(s\) is called <em>slowness</em>: a slower region has larger slowness because each unit of distance takes more time. The notebook uses constant unit speed, so \(s=1\). This lets us compare the computed field with an exact solution while focusing on the numerical method.</p>
 
   <h2>Build the Godunov update</h2>
-  <p>Use a square grid with spacing \(h\) in both coordinate directions. At node \((i,j)\), take the smaller arrival time among its horizontal neighbors and call it \(a\); take the smaller among its vertical neighbors and call it \(b\). These are the best known arrival times that can send information toward the node.</p>
-  <p>A first-order upwind discretization of the Eikonal equation is</p>
-  <div class="equation">\[\bigl(U_{ij}-a\bigr)_+^2+\bigl(U_{ij}-b\bigr)_+^2=(h s_{ij})^2,\qquad q_+=\max(q,0).\]</div>
-  <p>The positive-part operator \(q_+=\max(q,0)\) removes any negative difference. Thus a neighbor can contribute only if the candidate arrival time at \((i,j)\) is no earlier than the arrival time at that neighbor. The discrete equation uses only these upwind differences, so information propagates from smaller values of \(U\) toward larger values. The Godunov construction is more than inserting \( (\cdot)_+\): it combines the upwind differences with the correct local minimum and chooses the admissible solution of the resulting equation.</p>
-  <p>Let \(T\) denote the new candidate value and define \(d=h s_{ij}\), the travel time across one grid spacing at the local slowness. The update equation is then</p>
-  <div class="equation">\[(T-a)_+^2+(T-b)_+^2=d^2.\]</div>
-  <p>First suppose both neighbors contribute, so \(T>a\) and \(T>b\). The positive parts can then be removed, and we must solve the quadratic</p>
+  <p>Use a square grid with spacing \(h\) in both coordinate directions. At node \((i,j)\), define the best neighboring values in the two coordinate directions by</p>
+  <div class="equation">\[a=\min\{U_{i-1,j},U_{i+1,j}\},\qquad b=\min\{U_{i,j-1},U_{i,j+1}\}.\]</div>
+  <p>At a boundary, use only the neighbors that exist. Thus, \(a\) is the smaller arrival time from the horizontal neighbors, and \(b\) is the smaller arrival time from the vertical neighbors. Also define \(d=h s_{ij}\), the travel time across one grid spacing at the local slowness.</p>
+  <p>The first-order Godunov upwind discretization of the Eikonal equation is</p>
+  <div class="equation">\[\bigl(U_{ij}-a\bigr)_+^2+\bigl(U_{ij}-b\bigr)_+^2=d^2,\qquad q_+=\max(q,0).\]</div>
+  <p>The positive part removes a negative one-sided difference. A neighbor with a larger arrival time than the candidate contributes zero, so the update uses information arriving from lower values of \(U\) and propagates it toward higher values. In this way, Godunov combines the upwind differences with the appropriate solution of a local quadratic equation.</p>
+  <p>Let \(T\) be the candidate value at the node. First consider the case \( |a-b|<d\). Both directional neighbors contribute, so \(T> a\) and \(T>b\). Removing the positive-part symbols gives the quadratic equation</p>
   <div class="equation">\[(T-a)^2+(T-b)^2=d^2.\]</div>
-  <p>Its larger root is</p>
+  <p>Solving it gives two roots; the admissible one is the larger root,</p>
   <div class="equation">\[T_+=\frac{a+b+\sqrt{2d^2-(a-b)^2}}{2}.\]</div>
-  <p>We use the larger root because the candidate must be at least as large as both neighbor values. This two-neighbor assumption is consistent exactly when \(|a-b|&lt;d\). For example, if \(a\le b\), the root must satisfy \(T_+&gt;b\); that condition reduces to \(b-a&lt;d\).</p>
-  <p>When \(|a-b|\ge d\), the smaller neighbor alone determines the update. If \(a\le b\), set \(T=a+d\). Since \(a+d\le b\), the positive part \( (T-b)_+\) is zero, so the equation reduces to \( (T-a)^2=d^2\). The symmetric argument applies when \(b\le a\). Therefore</p>
-  <div class="equation">\[T=\min(a,b)+d.\]</div>
-  <p>At \(|a-b|=d\), the one-neighbor and two-neighbor formulas meet at the same value. Finally, keep the old estimate if it is smaller: \(U_{ij}\leftarrow\min(U_{ij},T)\). This monotone, upwind update is the first-order Godunov discretization used in the notebook.</p>
-
+  <p>Why does the condition \( |a-b|<d\) make this root larger than both neighbors? Assume, for example, that \(a\le b\). Subtracting \(b\) from the larger root gives</p>
+  <div class="equation">\[T_+-b=\frac{\sqrt{2d^2-(b-a)^2}-(b-a)}{2}.\]</div>
+  <p>This difference is positive exactly when \(\sqrt{2d^2-(b-a)^2}>b-a\). Both sides are nonnegative, so squaring preserves the inequality and reduces it to \(d^2>(b-a)^2\), or \(b-a<d\). Thus, under \( |a-b|<d\), the larger root is above \(b\), and therefore above both \(a\) and \(b\). The smaller root is below at least one of the neighbors and does not satisfy the assumption that both one-sided differences contribute.</p>
+  <p>Next suppose \( |a-b|>d\). Again take \(a\le b\), so now \(b-a>d\). The candidate from the smaller neighbor alone is \(T=a+d\), and it lies below \(b\). Therefore \( (T-b)_+=0\): the vertical neighbor cannot contribute to this local update. The equation reduces to \( (T-a)^2=d^2\), whose admissible value is \(T=a+d=\min(a,b)+d\).</p>
+  <p>Finally, if \( |a-b|=d\), the one-neighbor candidate reaches the larger neighbor exactly. For \(a\le b\), this means \(T=a+d=b\), so the second positive-part term is zero. Substitution in the two-neighbor root also gives \(T_+=b\). The formulas meet at this boundary, where the larger neighbor contributes zero.</p>
+  <p>Combining the cases, the local candidate is</p>
+  <div class="equation">\[T=\begin{cases}
+\displaystyle\frac{a+b+\sqrt{2d^2-(a-b)^2}}{2}, & |a-b|<d,\\[5pt]
+\min(a,b)+d, & |a-b|\ge d.
+\end{cases}\]</div>
+  <p>Finally, keep the old estimate if it is smaller: \(U_{ij}\leftarrow\min(U_{ij},T)\). This monotone, upwind update is the first-order Godunov discretization used in the notebook.</p>
   <h2>Why sweep in four directions?</h2>
   <p>In one dimension, information can propagate with a left-to-right pass and a right-to-left pass. In two dimensions, a target can influence a point from any quadrant. Fast Sweeping therefore visits the grid in four orders: increasing \(x\) and \(y\), decreasing \(x\) with increasing \(y\), decreasing both, and increasing \(x\) with decreasing \(y\). Each order lets newly updated values move efficiently across the corresponding quadrant.</p>
   <p>The notebook repeats these four sweeps until the largest change in the field falls below a tolerance. Target nodes keep their prescribed arrival times. This fixed sweep order is the defining idea of the example; it avoids a priority queue, while the repeated passes handle information arriving from different directions.</p>
