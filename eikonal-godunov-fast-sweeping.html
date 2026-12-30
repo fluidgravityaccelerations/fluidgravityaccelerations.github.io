@@ -37,7 +37,7 @@
   <p class="post-visits" data-post-visits data-counter-path="/eikonal-godunov-fast-sweeping.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-godunov-fast-sweeping.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-godunov-fast-sweeping.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Feikonal-godunov-fast-sweeping.html">Counter help</a></p>
   <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/eikonal-godunov-fast-sweeping.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
 
-  <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a> and the <a href="eikonal-1d-numerical-solution.html">one-dimensional numerical example</a>. The goal is now to compute a two-dimensional arrival-time field and understand the local update that makes the computation causal.</p>
+  <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a> and the <a href="eikonal-1d-numerical-solution.html">one-dimensional numerical example</a>. The goal is now to compute a two-dimensional arrival-time field and understand the local update that makes the numerical solution of the Eikonal equation causal.</p>
 
   <h2>Travel time and slowness</h2>
   <p>Let \(c(x,y)>0\) be the travel speed. The Eikonal equation for the minimum arrival time \(U(x,y)\) is</p>
@@ -48,12 +48,17 @@
   <p>Use a square grid with spacing \(h\) in both coordinate directions. At node \((i,j)\), take the smaller arrival time among its horizontal neighbors and call it \(a\); take the smaller among its vertical neighbors and call it \(b\). These are the best known arrival times that can send information toward the node.</p>
   <p>A first-order upwind discretization of the Eikonal equation is</p>
   <div class="equation">\[\bigl(U_{ij}-a\bigr)_+^2+\bigl(U_{ij}-b\bigr)_+^2=(h s_{ij})^2,\qquad q_+=\max(q,0).\]</div>
-  <p>The positive part \(q_+\) means that a neighbor contributes only when the unknown value is at least as large as that neighbor’s arrival time. This is the upwind condition: information travels from smaller arrival times toward larger ones. The Godunov discretization selects the appropriate one-sided or two-sided contribution instead of taking a centered difference that could use information from the wrong direction.</p>
-  <p>Set \(d=h s_{ij}\), the travel time across one grid interval at the local slowness. If \(|a-b|\ge d\), the larger neighbor cannot contribute to the local equation, so the candidate is</p>
-  <div class="equation">\[U_{ij}^{*}=\min(a,b)+d.\]</div>
-  <p>If \(|a-b|&lt;d\), both directions contribute. Solving the resulting quadratic and choosing its larger root gives</p>
-  <div class="equation">\[U_{ij}^{*}=\frac{a+b+\sqrt{2d^2-(a-b)^2}}{2}.\]</div>
-  <p>Finally, update \(U_{ij}\leftarrow\min(U_{ij},U_{ij}^{*})\). The minimum keeps the arrival time from increasing as better routes are discovered. This two-case formula is the first-order Godunov update used in the notebook.</p>
+  <p>The positive-part operator \(q_+=\max(q,0)\) removes any negative difference. Thus a neighbor can contribute only if the candidate arrival time at \((i,j)\) is no earlier than the arrival time at that neighbor. The discrete equation uses only these upwind differences, so information propagates from smaller values of \(U\) toward larger values. The Godunov construction is more than inserting \( (\cdot)_+\): it combines the upwind differences with the correct local minimum and chooses the admissible solution of the resulting equation.</p>
+  <p>Let \(T\) denote the new candidate value and define \(d=h s_{ij}\), the travel time across one grid spacing at the local slowness. The update equation is then</p>
+  <div class="equation">\[(T-a)_+^2+(T-b)_+^2=d^2.\]</div>
+  <p>First suppose both neighbors contribute, so \(T>a\) and \(T>b\). The positive parts can then be removed, and we must solve the quadratic</p>
+  <div class="equation">\[(T-a)^2+(T-b)^2=d^2.\]</div>
+  <p>Its larger root is</p>
+  <div class="equation">\[T_+=\frac{a+b+\sqrt{2d^2-(a-b)^2}}{2}.\]</div>
+  <p>We use the larger root because the candidate must be at least as large as both neighbor values. This two-neighbor assumption is consistent exactly when \(|a-b|&lt;d\). For example, if \(a\le b\), the root must satisfy \(T_+&gt;b\); that condition reduces to \(b-a&lt;d\).</p>
+  <p>When \(|a-b|\ge d\), the smaller neighbor alone determines the update. If \(a\le b\), set \(T=a+d\). Since \(a+d\le b\), the positive part \( (T-b)_+\) is zero, so the equation reduces to \( (T-a)^2=d^2\). The symmetric argument applies when \(b\le a\). Therefore</p>
+  <div class="equation">\[T=\min(a,b)+d.\]</div>
+  <p>At \(|a-b|=d\), the one-neighbor and two-neighbor formulas meet at the same value. Finally, keep the old estimate if it is smaller: \(U_{ij}\leftarrow\min(U_{ij},T)\). This monotone, upwind update is the first-order Godunov discretization used in the notebook.</p>
 
   <h2>Why sweep in four directions?</h2>
   <p>In one dimension, information can propagate with a left-to-right pass and a right-to-left pass. In two dimensions, a target can influence a point from any quadrant. Fast Sweeping therefore visits the grid in four orders: increasing \(x\) and \(y\), decreasing \(x\) with increasing \(y\), decreasing both, and increasing \(x\) with decreasing \(y\). Each order lets newly updated values move efficiently across the corresponding quadrant.</p>
@@ -68,6 +73,11 @@
     <figcaption>First-order Godunov solution, exact continuous travel-time field, and absolute error for two point targets at unit speed.</figcaption>
   </figure>
   <div class="note">This notebook is a readable CPU implementation for learning the update and the sweep order. It uses constant speed and point targets. The same formula accepts a spatially varying slowness field, but obstacles, higher-order updates, and Fast Marching with a priority queue are left out to keep the example focused.</div>
+  <h2>References</h2>
+  <ol>
+    <li>S. K. Godunov, “A difference method for numerical calculation of discontinuous solutions of the equations of hydrodynamics,” <em>Mat. Sb. (N.S.)</em>, 47(89), no. 3, 271–306 (1959). <a href="https://www.mathnet.ru/php/archive.phtml?jrnid=sm&amp;option_lang=eng&amp;paperid=4873&amp;wshow=paper" target="_blank" rel="noreferrer">Bibliographic record and paper</a>.</li>
+    <li>H. Zhao, “A fast sweeping method for Eikonal equations,” <em>Mathematics of Computation</em>, 74(250), 603–627 (2005). <a href="https://doi.org/10.1090/S0025-5718-04-01678-3" target="_blank" rel="noreferrer">doi:10.1090/S0025-5718-04-01678-3</a>.</li>
+  </ol>
   <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
 </main>
 <footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
