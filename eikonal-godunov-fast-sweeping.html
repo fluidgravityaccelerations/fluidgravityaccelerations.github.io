@@ -54,15 +54,20 @@
   <p>The positive part removes a negative one-sided difference: a neighbor contributes only when the candidate \(T\) is greater than that neighbor's arrival-time value. Thus the local update uses information from smaller values of \(U\) to determine larger ones. The Godunov update combines these upwind differences with the appropriate solution of a local quadratic equation.</p>
 
   <h3>Case 1: Δa &gt; d; only one neighbor contributes</h3>
-  <p>Assume \(\Delta a=a_2-a_1>d\). Estimate the arrival time at the current node by adding to \(a_1\), the smaller neighboring value, the time \(d\) needed to cross one grid spacing. Since \(a_1-a_2=-\Delta a\), this trial estimate can be rewritten as follows:</p>
+  <p>Assume \(\Delta a=a_2-a_1>d\). A trial estimate adds to \(a_1\), the smaller neighboring value, the time \(d\) needed to cross one grid spacing:</p>
   <div class="equation">\[\begin{aligned}
-  U_{ij}^{\mathrm{trial}} &= a_1+d = a_1-a_2+a_2+d = a_2+(d-\Delta a),\qquad d-\Delta a\lt 0,\\
-  &\Longrightarrow U_{ij}^{\mathrm{trial}}\lt a_2,\qquad d>0\Longrightarrow U_{ij}^{\mathrm{trial}}>a_1,\\
-  &\therefore a_1\lt U_{ij}^{\mathrm{trial}}\lt a_2,\\
-  (U_{ij}^{\mathrm{trial}}-a_1)_+^2+(U_{ij}^{\mathrm{trial}}-a_2)_+^2
-  &= (U_{ij}^{\mathrm{trial}}-a_1)^2=d^2,\qquad U-a_1=\pm d.
+  U_{ij}^{\mathrm{trial}} &= a_1+d\\
+  &= a_1-a_2+a_2+d\\
+  &= a_2+(d-\Delta a).
   \end{aligned}\]</div>
-  <p>The signs follow from \(a_1\lt U_{ij}^{\mathrm{trial}}\lt a_2\): the first positive part is active and the second is zero. Of the two algebraic roots, the positive sign gives \(U_{ij}^{\mathrm{trial}}=a_1+d\), exactly the trial estimate. The negative sign gives \(U=a_1-d\lt a_1\); then both positive parts are zero, so the left-hand side would be \(0\), not \(d^2\). Because \(d>0\), that root is inadmissible. Only the neighbor with value \(a_1\) contributes.</p>
+  <p>Because \(d-\Delta a\lt 0\), the trial value is below \(a_2\). Because \(d>0\), it is above \(a_1\):</p>
+  <div class="equation">\[a_1\lt U_{ij}^{\mathrm{trial}}=a_1+d\lt a_2.\]</div>
+  <p>Therefore the first positive part is active and the second is zero. Substitution in the Godunov equation gives</p>
+  <div class="equation">\[\bigl(U_{ij}^{\mathrm{trial}}-a_1\bigr)_+^2+\bigl(U_{ij}^{\mathrm{trial}}-a_2\bigr)_+^2
+  =\bigl(U_{ij}^{\mathrm{trial}}-a_1\bigr)^2=d^2.\]</div>
+  <p>The reduced equation for a candidate \(U\) has the roots</p>
+  <div class="equation">\[U-a_1=\pm d.\]</div>
+  <p>The positive sign gives \(U=a_1+d\), the trial estimate. The negative sign gives \(U=a_1-d\lt a_1\); then both positive parts are zero, so the left-hand side is \(0\), not \(d^2\). Since \(d>0\), the negative root is inadmissible. Only the neighbor with value \(a_1\) contributes.</p>
 
   <h3>Case 2: Δa &lt; d; both neighbors contribute</h3>
   <p>This case applies when \(\Delta a\lt d\). The gap between the two neighbor values is smaller than the one-cell travel time \(d\). Both positive-part terms can then be active; the admissibility of the resulting quadratic root is checked below. Removing the positive-part symbols gives</p>
