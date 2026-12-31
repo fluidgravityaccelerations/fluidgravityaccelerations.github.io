@@ -56,16 +56,16 @@
   <h3>Case 1: Δa &gt; d; only one neighbor contributes</h3>
   <p>Assume \(\Delta a=a_2-a_1>d\). Estimate the arrival time at the current node by adding to \(a_1\), the smaller neighboring value, the time \(d\) needed to cross one grid spacing. Since \(a_1-a_2=-\Delta a\), this trial estimate can be rewritten as follows:</p>
   <div class="equation">\[\begin{aligned}
-  U_{ij}^{\mathrm{trial}} &= a_1+d = a_1-a_2+a_2+d = a_2+(d-\Delta a),\qquad d-\Delta a<0,\\
-  &\Longrightarrow U_{ij}^{\mathrm{trial}}<a_2,\qquad d>0\Longrightarrow U_{ij}^{\mathrm{trial}}>a_1,\\
-  &\therefore a_1<U_{ij}^{\mathrm{trial}}<a_2,\\
+  U_{ij}^{\mathrm{trial}} &= a_1+d = a_1-a_2+a_2+d = a_2+(d-\Delta a),\qquad d-\Delta a\lt 0,\\
+  &\Longrightarrow U_{ij}^{\mathrm{trial}}\lt a_2,\qquad d>0\Longrightarrow U_{ij}^{\mathrm{trial}}>a_1,\\
+  &\therefore a_1\lt U_{ij}^{\mathrm{trial}}\lt a_2,\\
   (U_{ij}^{\mathrm{trial}}-a_1)_+^2+(U_{ij}^{\mathrm{trial}}-a_2)_+^2
   &= (U_{ij}^{\mathrm{trial}}-a_1)^2=d^2,\qquad U-a_1=\pm d.
   \end{aligned}\]</div>
-  <p>The signs follow from \(a_1<U_{ij}^{\mathrm{trial}}<a_2\): the first positive part is active and the second is zero. Of the two algebraic roots, the positive sign gives \(U_{ij}^{\mathrm{trial}}=a_1+d\), exactly the trial estimate. The negative sign gives \(U=a_1-d<a_1\); then both positive parts are zero, so the left-hand side would be \(0\), not \(d^2\). Because \(d>0\), that root is inadmissible. Only the neighbor with value \(a_1\) contributes.</p>
+  <p>The signs follow from \(a_1\lt U_{ij}^{\mathrm{trial}}\lt a_2\): the first positive part is active and the second is zero. Of the two algebraic roots, the positive sign gives \(U_{ij}^{\mathrm{trial}}=a_1+d\), exactly the trial estimate. The negative sign gives \(U=a_1-d\lt a_1\); then both positive parts are zero, so the left-hand side would be \(0\), not \(d^2\). Because \(d>0\), that root is inadmissible. Only the neighbor with value \(a_1\) contributes.</p>
 
   <h3>Case 2: Δa &lt; d; both neighbors contribute</h3>
-  <p>This case applies when \(\Delta a<d\). The gap between the two neighbor values is smaller than the one-cell travel time \(d\). Both positive-part terms can then be active; the admissibility of the resulting quadratic root is checked below. Removing the positive-part symbols gives</p>
+  <p>This case applies when \(\Delta a\lt d\). The gap between the two neighbor values is smaller than the one-cell travel time \(d\). Both positive-part terms can then be active; the admissibility of the resulting quadratic root is checked below. Removing the positive-part symbols gives</p>
   <div class="equation">\[(T-a_1)^2+(T-a_2)^2=d^2.\]</div>
   <p>Solving this quadratic gives</p>
   <div class="equation">\[T_\pm=\frac{a_1+a_2\pm\sqrt{2d^2-(a_2-a_1)^2}}{2}
@@ -82,7 +82,7 @@
   <p>Combining the three cases, with \(a_1\le a_2\), the local candidate is</p>
   <div class="equation">\[T=\begin{cases}
   a_1+d, & \Delta a\ge d,\\[4pt]
-  \displaystyle\frac{a_1+a_2+\sqrt{2d^2-(\Delta a)^2}}{2}, & \Delta a<d.
+  \displaystyle\frac{a_1+a_2+\sqrt{2d^2-(\Delta a)^2}}{2}, & \Delta a\lt d.
   \end{cases}\]</div>
   <p>Finally, retain the smaller of the old estimate and the candidate: \(U_{ij}\leftarrow\min(U_{ij},T)\). This monotone, upwind update is the first-order Godunov discretization used in the notebook.</p>
   <h2>Why sweep in four directions?</h2>
