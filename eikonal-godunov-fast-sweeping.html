@@ -51,15 +51,17 @@
   <div class="equation">\[\Delta a=a_2-a_1\ge 0,\qquad d=h s_{ij}.\]</div>
   <p>Here \(s_{ij}=1/c_{ij}\) is the slowness at the node, so \(d\) is the time to travel one grid spacing at that slowness. Let \(T\) be the candidate arrival time at \((i,j)\). The first-order Godunov upwind discretization is</p>
   <div class="equation">\[\bigl(T-a_1\bigr)_+^2+\bigl(T-a_2\bigr)_+^2=d^2,\qquad q_+=\max(q,0).\]</div>
-  <p>The positive part removes a negative one-sided difference: a neighbor contributes only when the candidate \(T\) is later than that neighbor's arrival time. Thus the local update uses information from smaller values of \(U\) to determine larger ones. The Godunov update combines these upwind differences with the appropriate solution of a local quadratic equation.</p>
+  <p>The positive part removes a negative one-sided difference: a neighbor contributes only when the candidate \(T\) is greater than that neighbor's arrival-time value. Thus the local update uses information from smaller values of \(U\) to determine larger ones. The Godunov update combines these upwind differences with the appropriate solution of a local quadratic equation.</p>
 
-  <h3>Case 1: only the earlier neighbor contributes</h3>
-  <p>Recall that \(a_1\le a_2\): \(a_1\) is the earlier of the two neighboring arrival times, and \(a_2\) is the later one. This case applies when their difference is greater than the travel time across one grid spacing, \(a_2-a_1=\Delta a>d\). If we advance one grid spacing from the neighbor with value \(a_1\), the tentative arrival time at the current node is</p>
+  <h3>Case 1: Δa &gt; d; only one neighbor contributes</h3>
+  <p>Recall that \(a_1\le a_2\): \(a_1\) is the smaller numerical arrival-time value at the two neighboring points, and \(a_2\) is the larger. These are values of the travel-time field, not labels for when the points are visited. This case applies when the difference between them exceeds the time needed to cross one grid spacing: \(a_2-a_1=\Delta a>d\). Starting from the neighbor whose value is \(a_1\), the trial value at the current node is</p>
   <div class="equation">\[T_{\mathrm{trial}}=U_{ij}^{\mathrm{trial}}=a_1+d=a_1+h s_{ij}.\]</div>
-  <p>Since \(d< a_2-a_1\), this trial value satisfies \(T_{\mathrm{trial}}=a_1+d<a_2\). In other words, the candidate reaches the node before the later neighboring value \(a_2\); that neighbor cannot contribute to this update, and \( (T_{\mathrm{trial}}-a_2)_+=0\). The equation therefore reduces to \( (T-a_1)^2=d^2\), whose admissible value is exactly the trial value above. Only the earlier neighbor contributes.</p>
+  <p>Because \(a_2-a_1>d\), the trial value is smaller than the second neighbor's value:</p>
+  <div class="equation">\[T_{\mathrm{trial}}=a_1+d<a_2.\]</div>
+  <p>Therefore \( (T_{\mathrm{trial}}-a_2)_+=0\): the neighbor with value \(a_2\) contributes nothing to this update. The equation reduces to \( (T-a_1)^2=d^2\), whose admissible solution is the trial value above. Only the neighbor with the smaller arrival-time value contributes.</p>
 
-  <h3>Case 2: both neighbors contribute</h3>
-  <p>This case applies when \(\Delta a<d\). The two neighboring arrival times are close enough that the candidate lies later than both, so both one-sided differences contribute. Removing the positive-part symbols gives</p>
+  <h3>Case 2: Δa &lt; d; both neighbors contribute</h3>
+  <p>This case applies when \(\Delta a<d\). The two neighboring arrival times are close enough that the candidate is greater than both neighbor values, so both one-sided differences contribute. Removing the positive-part symbols gives</p>
   <div class="equation">\[(T-a_1)^2+(T-a_2)^2=d^2.\]</div>
   <p>Solving this quadratic gives</p>
   <div class="equation">\[T_\pm=\frac{a_1+a_2\pm\sqrt{2d^2-(a_2-a_1)^2}}{2}
@@ -68,8 +70,7 @@
   <div class="equation">\[T_+-a_2=\sqrt{\frac{d^2}{2}-\frac{(\Delta a)^2}{4}}-\frac{\Delta a}{2}.\]</div>
   <p>This is positive exactly when \(\sqrt{d^2/2-(\Delta a)^2/4}>\Delta a/2\). Both sides are nonnegative, so squaring gives \(d^2/2-(\Delta a)^2/4>(\Delta a)^2/4\), which is equivalent to \(d^2>(\Delta a)^2\), or \(d>\Delta a\). This is precisely the condition of Case 2. The larger root is therefore the admissible one; the smaller root does not lie above both neighbors.</p>
 
-  <h3>Case 3: the two cases meet</h3>
-  <p>This boundary case applies when \(\Delta a=d\).</p>
+  <h3>Case 3: Δa = d; boundary between the two cases</h3>
   <p>At the boundary between the previous cases, the one-neighbor candidate reaches the larger neighbor exactly:</p>
   <div class="equation">\[T=a_1+d=a_2.\]</div>
   <p>Consequently, \( (T-a_2)_+=0\), so only the first direction contributes. Substituting \(\Delta a=d\) in the larger quadratic root also gives \(T_+=a_2\). The formulas agree at equality; the second neighbor contributes zero exactly at this transition.</p>
