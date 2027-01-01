@@ -70,14 +70,17 @@
   <p>The positive sign gives \(U=a_1+d\), the trial estimate. The negative sign gives \(U=a_1-d\lt a_1\); then both positive parts are zero, so the left-hand side is \(0\), not \(d^2\). Since \(d>0\), the negative root is inadmissible. Only the neighbor with value \(a_1\) contributes.</p>
 
   <h3>Case 2: Δa &lt; d; both neighbors contribute</h3>
-  <p>This case applies when \(\Delta a\lt d\). The gap between the two neighbor values is smaller than the one-cell travel time \(d\). Both positive-part terms can then be active; the admissibility of the resulting quadratic root is checked below. Removing the positive-part symbols gives</p>
+  <p>This case applies when \(\Delta a\lt d\). We test the possibility that both directional terms are positive by temporarily removing the positive-part symbols and solving the resulting quadratic. This is a provisional step: the root we choose must be greater than both neighbor values. We verify that condition below.</p>
+  <p>Under this two-neighbor possibility, the local equation is</p>
   <div class="equation">\[(T-a_1)^2+(T-a_2)^2=d^2.\]</div>
   <p>Solving this quadratic gives</p>
   <div class="equation">\[T_\pm=\frac{a_1+a_2\pm\sqrt{2d^2-(a_2-a_1)^2}}{2}
   =a_1+\frac{\Delta a}{2}\pm\sqrt{\frac{d^2}{2}-\frac{(\Delta a)^2}{4}}.\]</div>
   <p>The candidate must be greater than \(a_2\), because this case assumes that the second positive-part term is nonzero. For the larger root,</p>
   <div class="equation">\[T_+-a_2=\sqrt{\frac{d^2}{2}-\frac{(\Delta a)^2}{4}}-\frac{\Delta a}{2}.\]</div>
-  <p>This is positive exactly when \(\sqrt{d^2/2-(\Delta a)^2/4}>\Delta a/2\). Both sides are nonnegative, so squaring gives \(d^2/2-(\Delta a)^2/4>(\Delta a)^2/4\), which is equivalent to \(d^2>(\Delta a)^2\), or \(d>\Delta a\). This is precisely the condition of Case 2. The larger root is therefore the admissible one; the smaller root does not lie above both neighbors.</p>
+  <p>This is positive exactly when \(\sqrt{d^2/2-(\Delta a)^2/4}>\Delta a/2\). Both sides are nonnegative, so squaring gives \(d^2/2-(\Delta a)^2/4>(\Delta a)^2/4\), which is equivalent to \(d^2>(\Delta a)^2\), or \(d>\Delta a\). This is precisely the condition of Case 2, so the larger root satisfies \(T_+>a_2\). Since \(a_2\ge a_1\), it also satisfies \(T_+>a_1\); this verifies that both positive-part terms are active. For the smaller root:</p>
+  <div class="equation">\[T_--a_1=\frac{\Delta a}{2}-\sqrt{\frac{d^2}{2}-\frac{(\Delta a)^2}{4}}\lt 0.\]</div>
+  <p>Because the same condition \(d>\Delta a\) makes the square-root term greater than \(\Delta a/2\), we have \(T_-<a_1\). The smaller root therefore fails the two-neighbor assumption, and the larger root is the admissible update.</p>
 
   <h3>Case 3: Δa = d; boundary between the two cases</h3>
   <p>At the boundary between the previous cases, the one-neighbor candidate reaches the larger neighbor exactly:</p>
@@ -90,7 +93,7 @@
   \displaystyle\frac{a_1+a_2+\sqrt{2d^2-(\Delta a)^2}}{2}, & \Delta a\lt d.
   \end{cases}\]</div>
   <p>Finally, retain the smaller of the old estimate and the candidate: \(U_{ij}\leftarrow\min(U_{ij},T)\). This monotone, upwind update is the first-order Godunov discretization used in the notebook.</p>
-  <h2>Why sweep in four directions?</h2>
+  <h2>Why the notebook sweeps in four directions?</h2>
   <p>In one dimension, information can propagate with a left-to-right pass and a right-to-left pass. In two dimensions, a target can influence a point from any quadrant. Fast Sweeping therefore visits the grid in four orders: increasing \(x\) and \(y\), decreasing \(x\) with increasing \(y\), decreasing both, and increasing \(x\) with decreasing \(y\). Each order lets newly updated values move efficiently across the corresponding quadrant.</p>
   <p>The notebook repeats these four sweeps until the largest change in the field falls below a tolerance. Target nodes keep their prescribed arrival times. This fixed sweep order is the defining idea of the example; it avoids a priority queue, while the repeated passes handle information arriving from different directions.</p>
 
