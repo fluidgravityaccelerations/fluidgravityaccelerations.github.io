@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fast Marching for the 2D Eikonal Equation | FluidGravity Accelerations</title>
+  <meta name="description" content="A practical introduction to two-dimensional Fast Marching: Godunov updates, the narrow band, and a priority queue that advances the accepted region in arrival-time order.">
+  <meta name="keywords" content="Eikonal equation, Fast Marching, Godunov scheme, priority queue, shortest paths, travel time, path planning">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fft-series.css">
+  <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="stylesheet" href="assets/post-visits-v3.css">
+  <script defer src="assets/post-visits-v5.js"></script>
+  <script data-goatcounter="https://fluidgravityaccelerations.goatcounter.com/count" data-goatcounter-settings='{"path":"/eikonal-fast-marching-2d.html","no_events":true}' async src="https://gc.zgo.at/count.js"></script>
+  <style>
+    .eikonal-page .fft-article h2 { color:#ffe13b; }
+    .eikonal-page .article-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+    .eikonal-page .article-tags a { border:1px solid rgba(255,225,59,.3); border-radius:999px; padding:.2rem .55rem; background:rgba(255,225,59,.08); color:#ffe13b; font-size:.78rem; line-height:1.5; text-decoration:none; }
+    .eikonal-page .equation { overflow-x:auto; margin:1.1rem 0; padding:.75rem 1rem; border-left:3px solid #ffe13b; background:rgba(255,225,59,.055); }
+    .eikonal-page .note { padding:.85rem 1rem; border-left:3px solid var(--cyan); background:rgba(98,175,202,.07); }
+    .eikonal-page .eikonal-figure { margin:1.5rem 0; }
+    .eikonal-page .eikonal-figure img { display:block; width:100%; height:auto; border:1px solid rgba(135,167,196,.35); border-radius:12px; background:#fff; }
+    .eikonal-page .eikonal-figure figcaption { margin-top:.65rem; color:var(--muted); font-size:.94rem; line-height:1.55; }
+    .eikonal-page .state-figure img { background:#081522; padding:.7rem; }
+  </style>
+</head>
+<body class="eikonal-page">
+<header class="site-header">
+  <a class="brand" href="index.html#top" aria-label="FluidGravity Accelerations home"><img src="assets/fluidgravity-logo.png" alt="FluidGravity Accelerations logo"></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="documents.html">Documents</a><a href="videos.html">YouTube</a><a href="articles.html">Articles</a><a href="index.html#focus">Projects</a><a href="index.html#top">About</a><a class="nav-button" href="https://github.com/fluidgravityaccelerations" target="_blank" rel="noreferrer">GitHub</a><a class="nav-email" href="mailto:fluidgravityaccelerations@gmail.com">fluidgravityaccelerations@gmail.com</a></nav>
+</header>
+<main class="fft-article">
+  <p><a href="articles.html">Articles</a> / <a href="shortest-paths.html">Shortest Paths and Path Planning</a></p>
+  <h1>Fast Marching for the 2D Eikonal Equation</h1>
+  <nav class="article-tags" aria-label="Article tags"><a href="articles.html?tag=Eikonal%20equation">Eikonal equation</a><a href="articles.html?tag=Fast%20Marching">Fast Marching</a><a href="articles.html?tag=Godunov%20scheme">Godunov scheme</a><a href="articles.html?tag=Numerical%20methods">Numerical methods</a><a href="articles.html?tag=Path%20planning">Path planning</a></nav>
+  <p class="post-visits" data-post-visits data-counter-path="/eikonal-fast-marching-2d.html" role="status" aria-live="polite"><span>Visits:</span><span data-post-visits-value hidden></span><a hidden data-count-fallback href="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-fast-marching-2d.html.html" target="_blank" rel="noopener" aria-label="Open the public count for this post"><img data-count-badge src="https://fluidgravityaccelerations.goatcounter.com/counter/%2Feikonal-fast-marching-2d.html.svg?no_branding=1" width="150" height="45" alt="Open public visit count"></a><a hidden data-count-note href="visit-counter-check.html?path=%2Feikonal-fast-marching-2d.html">Counter help</a></p>
+  <div class="fft-actions"><a class="colab-button" href="https://colab.research.google.com/github/fluidgravityaccelerations/fluidgravityaccelerations.github.io/blob/main/notebooks/eikonal-fast-marching-2d.ipynb" target="_blank" rel="noreferrer">Try it in Colab</a></div>
+
+  <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a> and <a href="eikonal-godunov-fast-sweeping.html">Godunov Updates and Fast Sweeping</a>. Fast Marching uses the same local upwind discretization as the Godunov example, but chooses the next grid point with a priority queue.</p>
+
+  <h2>A circular target gives a simple exact solution</h2>
+  <p>Consider unit speed and a circular target of radius 1 centered at the origin. The computational domain is outside the disk. A point at radius (r=\sqrt{x^2+y^2}\) is (r-1) units from the target boundary, so its arrival time is</p>
+  <div class="equation">\[U(x,y)=\sqrt{x^2+y^2}-1,\qquad \sqrt{x^2+y^2}\ge 1.\]</div>
+  <p>The level sets of (U) are concentric circles, and the minimum-time paths are radial. This geometry is useful for understanding the field. The notebook uses two point targets instead, so its numerical result can be compared directly with the preceding Fast Sweeping example.</p>
+
+  <h2>Three states on the grid</h2>
+  <p>Fast Marching divides grid points into three groups:</p>
+  <ul>
+    <li><strong>Accepted:</strong> the arrival time is final. These values are never changed.</li>
+    <li><strong>Trial:</strong> a tentative arrival time has been computed from accepted neighbors. These points form the active narrow band.</li>
+    <li><strong>Far:</strong> no tentative value has been assigned yet.</li>
+  </ul>
+  <p>Initially, the target points are accepted. Their neighbors become trial points. At each iteration, the method accepts the trial point with the smallest tentative time, then updates its unaccepted neighbors. The narrow band therefore moves outward from the target.</p>
+  <figure class="eikonal-figure state-figure">
+    <img src="assets/eikonal-fast-marching-states.svg" alt="A grid illustration of Fast Marching states: accepted nodes behind the front, trial nodes in a narrow band at its edge, and far nodes ahead. A min-heap selects the trial node with the smallest tentative arrival time.">
+    <figcaption>The min-heap chooses the next point on the trial band. Once accepted, that point advances the band to its neighbors.</figcaption>
+  </figure>
+
+  <h2>The local update and the queue</h2>
+  <p>At a trial point, let (a_x) be the smallest accepted arrival time among its horizontal neighbors, and (a_y) the corresponding value among its vertical neighbors. Let (h) be grid spacing and (s=1/c) the local slowness. The first-order Godunov update uses (d=hs):</p>
+  <div class="equation">\[T=\begin{cases}
+  \min(a_x,a_y)+d, & \text{if only one direction contributes, or } |a_x-a_y|\ge d,\\[3pt]
+  \displaystyle\frac{a_x+a_y+\sqrt{2d^2-(a_x-a_y)^2}}{2}, & \text{if } |a_x-a_y|<d.
+  \end{cases}\]</div>
+  <p>If neither direction has an accepted neighbor, the point stays far. Otherwise, the candidate (T) is inserted into a min-heap, a priority queue whose smallest key is removed first. When a point is accepted, only its four grid neighbors need to be reconsidered. The queue orders the front by tentative arrival time; the Godunov formula computes each tentative value.</p>
+  <p>With Python's <code>heapq</code>, an improved trial value is added as a new heap entry. The old entry is left in place and ignored if it later comes off the heap. This keeps the code simple without changing the order of valid acceptances.</p>
+
+  <h2>Fast Marching and Fast Sweeping</h2>
+  <p>Both methods can use the same local Godunov update. Fast Sweeping revisits the grid in a fixed set of directional orders until the values settle. Fast Marching instead grows the accepted region in increasing arrival-time order. Its heap makes that causal order explicit and avoids repeated full-grid sweeps.</p>
+
+  <h2>Numerical example</h2>
+  <p>The notebook uses a (101\times101) grid on ([0,10]\times[0,10]), with unit speed. It starts from ((2,2)) at time 1 and ((7,7)) at time 2. For this constant-speed case, the exact continuous field is the smaller of the two source times plus Euclidean distance. The plot compares that field with the first-order Fast Marching result and shows their absolute difference. The remaining error is expected: the local update approximates circular fronts on a finite grid.</p>
+  <figure class="eikonal-figure">
+    <img src="assets/eikonal-fast-marching-2d-results.png" alt="Three panels compare the Fast Marching arrival-time field, the exact continuous field for two point targets, and their absolute error. The computed and exact fields are close; the difference shows the first-order grid discretization error.">
+    <figcaption>Fast Marching, the exact continuous reference, and absolute error for two point targets at unit speed. The notebook also reports the maximum absolute error and the root-mean-square error.</figcaption>
+  </figure>
+  <div class="note">The notebook is a readable CPU implementation for learning the algorithm. It uses a uniform grid, constant speed, and no obstacles. Its priority queue and Godunov update are the essential ideas; higher-order schemes and specialized data structures are outside this example.</div>
+
+  <h2>References</h2>
+  <ol>
+    <li>J. A. Sethian, “A fast marching level set method for monotonically advancing fronts,” <em>Proceedings of the National Academy of Sciences</em>, 93(4), 1591–1595 (1996). <a href="https://doi.org/10.1073/pnas.93.4.1591" target="_blank" rel="noreferrer">doi:10.1073/pnas.93.4.1591</a>.</li>
+    <li>J. A. Sethian, “Fast Marching Methods,” <em>SIAM Review</em>, 41(2), 199–235 (1999). <a href="https://doi.org/10.1137/S0036144598347059" target="_blank" rel="noreferrer">doi:10.1137/S0036144598347059</a>.</li>
+  </ol>
+  <nav class="gs-next-article" aria-label="Series navigation"><p><a href="shortest-paths.html">Back to Shortest Paths and Path Planning</a></p></nav>
+</main>
+<footer class="site-footer"><p>FluidGravity Accelerations · <a href="software-use.html">Software use</a></p><a href="index.html">Home</a></footer>
+</body>
+</html>
