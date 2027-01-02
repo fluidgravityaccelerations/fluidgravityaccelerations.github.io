@@ -41,37 +41,44 @@
   <p>This post continues <a href="eikonal-equation-fastest-path.html">From Travel Time to the Eikonal Equation</a> and <a href="eikonal-godunov-fast-sweeping.html">Godunov Updates and Fast Sweeping</a>. Fast Marching uses the same local upwind discretization as the Godunov example, but chooses the next grid point with a priority queue.</p>
 
   <h2>A circular target gives a simple exact solution</h2>
-  <p>Consider unit speed and a circular target of radius 1 centered at the origin. The computational domain is outside the disk. A point at radius (r=\sqrt{x^2+y^2}\) is (r-1) units from the target boundary, so its arrival time is</p>
+  <p>Consider unit speed and a circular target of radius 1 centered at the origin. The computational domain is outside the disk. At a point \((x,y)\), define its radial coordinate as \(r=\sqrt{x^2+y^2}\). Its distance to the target boundary is \(r-1\), so its arrival time is</p>
   <div class="equation">\[U(x,y)=\sqrt{x^2+y^2}-1,\qquad \sqrt{x^2+y^2}\ge 1.\]</div>
-  <p>The level sets of (U) are concentric circles, and the minimum-time paths are radial. This geometry is useful for understanding the field. The notebook uses two point targets instead, so its numerical result can be compared directly with the preceding Fast Sweeping example.</p>
+  <p>The level sets of \( U(x,y) \) are concentric circles, and the minimum-time paths are radial. This geometry helps explain how the Fast Marching front grows: it starts at the target and advances through increasing arrival times. The notebook uses two point targets instead, so its numerical result can be compared directly with the preceding Fast Sweeping example.</p>
 
   <h2>Three states on the grid</h2>
   <p>Fast Marching divides grid points into three groups:</p>
   <ul>
-    <li><strong>Accepted:</strong> the arrival time is final. These values are never changed.</li>
-    <li><strong>Trial:</strong> a tentative arrival time has been computed from accepted neighbors. These points form the active narrow band.</li>
-    <li><strong>Far:</strong> no tentative value has been assigned yet.</li>
+    <li><strong>Accepted:</strong> the arrival time is final and will not be changed.</li>
+    <li><strong>Trial:</strong> a tentative arrival time has been computed from accepted neighbors. These points make up the active narrow band, or trial list.</li>
+    <li><strong>Far:</strong> no tentative arrival time has been computed yet.</li>
   </ul>
-  <p>Initially, the target points are accepted. Their neighbors become trial points. At each iteration, the method accepts the trial point with the smallest tentative time, then updates its unaccepted neighbors. The narrow band therefore moves outward from the target.</p>
+  <p>The algorithm proceeds as follows:</p>
+  <ol>
+    <li>Mark each target point accepted with its prescribed arrival time. Initialize the rest of the grid as far.</li>
+    <li>Use the local Godunov update to estimate arrival times at the targets' unaccepted neighbors. Put those neighbors in the trial list and insert their tentative times into a min-priority queue.</li>
+    <li>Remove the trial point with the smallest tentative arrival time and mark it accepted. The upwind update is causal: with positive travel time, a point cannot receive a better value from points that have not yet been accepted. Therefore, the minimum trial value is final; acceptance does not depend on waiting for it to stop changing over several iterations.</li>
+    <li>Recompute tentative values for the newly accepted point's unaccepted neighbors. Insert a neighbor when its value improves, then repeat from step 3.</li>
+  </ol>
+  <p>A min-heap stores the trial values with the minimum at its root. Extracting that point takes logarithmic time in the queue size, rather than scanning the whole trial list. The march ends when the queue is empty; in this notebook, that means the whole grid has been accepted.</p>
   <figure class="eikonal-figure state-figure">
-    <img src="assets/eikonal-fast-marching-states.svg" alt="A grid illustration of Fast Marching states: accepted nodes behind the front, trial nodes in a narrow band at its edge, and far nodes ahead. A min-heap selects the trial node with the smallest tentative arrival time.">
-    <figcaption>The min-heap chooses the next point on the trial band. Once accepted, that point advances the band to its neighbors.</figcaption>
+    <img src="assets/eikonal-fast-marching-states.svg" alt="A grid snapshot for the notebook's two point targets at (2, 2) and (7, 7). Cyan points have been accepted, yellow points are trial points along the advancing fronts, and gray points are far. A min-heap chooses the trial point with the smallest tentative arrival time.">
+    <figcaption>Schematic state for the notebook's two point targets, not a numerical field plot. Accepted regions grow outward; trial nodes form their active boundary, and the heap selects the smallest tentative arrival time across both fronts.</figcaption>
   </figure>
 
   <h2>The local update and the queue</h2>
-  <p>At a trial point, let (a_x) be the smallest accepted arrival time among its horizontal neighbors, and (a_y) the corresponding value among its vertical neighbors. Let (h) be grid spacing and (s=1/c) the local slowness. The first-order Godunov update uses (d=hs):</p>
+  <p>At a trial point, let \( a_x \) be the smallest accepted arrival time among its horizontal neighbors, and \( a_y \) the corresponding value among its vertical neighbors. Let \( h \) be grid spacing and \( s=1/c \) the local slowness. The first-order Godunov update uses \( d=hs \):</p>
   <div class="equation">\[T=\begin{cases}
   \min(a_x,a_y)+d, & \text{if only one direction contributes, or } |a_x-a_y|\ge d,\\[3pt]
   \displaystyle\frac{a_x+a_y+\sqrt{2d^2-(a_x-a_y)^2}}{2}, & \text{if } |a_x-a_y|<d.
   \end{cases}\]</div>
-  <p>If neither direction has an accepted neighbor, the point stays far. Otherwise, the candidate (T) is inserted into a min-heap, a priority queue whose smallest key is removed first. When a point is accepted, only its four grid neighbors need to be reconsidered. The queue orders the front by tentative arrival time; the Godunov formula computes each tentative value.</p>
+  <p>If neither direction has an accepted neighbor, the point stays far. Otherwise, the candidate \( T \) is inserted into a min-heap, a priority queue whose smallest key is removed first. When a point is accepted, only its four grid neighbors need to be reconsidered. The queue orders the front by tentative arrival time; the Godunov formula computes each tentative value.</p>
   <p>With Python's <code>heapq</code>, an improved trial value is added as a new heap entry. The old entry is left in place and ignored if it later comes off the heap. This keeps the code simple without changing the order of valid acceptances.</p>
 
   <h2>Fast Marching and Fast Sweeping</h2>
   <p>Both methods can use the same local Godunov update. Fast Sweeping revisits the grid in a fixed set of directional orders until the values settle. Fast Marching instead grows the accepted region in increasing arrival-time order. Its heap makes that causal order explicit and avoids repeated full-grid sweeps.</p>
 
   <h2>Numerical example</h2>
-  <p>The notebook uses a (101\times101) grid on ([0,10]\times[0,10]), with unit speed. It starts from ((2,2)) at time 1 and ((7,7)) at time 2. For this constant-speed case, the exact continuous field is the smaller of the two source times plus Euclidean distance. The plot compares that field with the first-order Fast Marching result and shows their absolute difference. The remaining error is expected: the local update approximates circular fronts on a finite grid.</p>
+  <p>The notebook uses a \( 101\times101 \) grid on \( [0,10]\times[0,10] \), with unit speed. It starts from \( (2,2) \) at time 1 and \( (7,7) \) at time 2. For this constant-speed case, the exact continuous field is the smaller of the two source times plus Euclidean distance. The plot compares that field with the first-order Fast Marching result and shows their absolute difference. The remaining error is expected: the local update approximates circular fronts on a finite grid.</p>
   <figure class="eikonal-figure">
     <img src="assets/eikonal-fast-marching-2d-results.png" alt="Three panels compare the Fast Marching arrival-time field, the exact continuous field for two point targets, and their absolute error. The computed and exact fields are close; the difference shows the first-order grid discretization error.">
     <figcaption>Fast Marching, the exact continuous reference, and absolute error for two point targets at unit speed. The notebook also reports the maximum absolute error and the root-mean-square error.</figcaption>
